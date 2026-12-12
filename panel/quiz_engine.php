@@ -75,6 +75,7 @@ if (!function_exists('qe_parse_config_text')) {
             'showRuleGradeScale' => true,
             'maintenanceMode' => false,
             'maintenanceImage' => 'UnderConstruction.png',
+            'quizLocked' => false,
             'allowStudentSelectConfig' => false,
             'showDescription' => false,
             'allowChangeLanguage' => true,
@@ -157,6 +158,8 @@ if (!function_exists('qe_parse_config_text')) {
                     $cfg['showRuleGradeScale'] = qe_bool($v);
                 } elseif (in_array($lk, ['maintenance_mode', 'maintenance', 'maintance_mode'], true)) {
                     $cfg['maintenanceMode'] = qe_bool($v);
+                } elseif (in_array($lk, ['quiz_locked', 'test_locked', 'locked'], true)) {
+                    $cfg['quizLocked'] = qe_bool($v);
                 } elseif (in_array($lk, ['maintenance_image', 'maintenance_img', 'maintance_image'], true)) {
                     $cfg['maintenanceImage'] = $v !== '' ? $v : 'UnderConstruction.png';
                 } elseif ($lk === 'allow_student_select_config') {

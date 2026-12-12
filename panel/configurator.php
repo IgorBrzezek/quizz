@@ -389,6 +389,10 @@ $initialData = [
 <meta http-equiv="Expires" content="0">
 <meta name="csrf-token" content="<?= htmlspecialchars(quiz_admin_csrf_token(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
 <title><?= htmlspecialchars(__t('configurator.page_title', [], 'Quiz Parameters Configurator - Admin Panel')) ?> | <?= htmlspecialchars(__t('common.version', ['version' => QUIZZ_APP_VERSION])) ?></title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
 <style>
 * {
   box-sizing: border-box;
@@ -1791,6 +1795,17 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
                 <div class="checkbox-card-hint"><?= htmlspecialchars(__t('configurator.additional_q_hint', [], 'Allows the administrator in Statistics to run an additional questions session for a student with grade 2.0 (additional_questions_enabled = yes).')) ?></div>
               </div>
             </label>
+            <!-- 13. Blokada uruchomienia tego wybranego quizu (ON / OFF) -->
+            <label class="checkbox-card" for="cfgQuizLocked" style="border-left:3px solid #dc2626">
+              <input type="checkbox" id="cfgQuizLocked">
+              <div>
+                <div class="checkbox-card-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <span><?= htmlspecialchars(__t('configurator.quiz_locked_title', [], 'Lock this quiz (ON / OFF)')) ?></span>
+                  <span id="quizLockedStateBadge" style="font-size:0.72rem;font-weight:800;padding:2px 8px;border:1px solid #cbd5e1;background:#f1f5f9;color:#475569;letter-spacing:0.04em"><?= htmlspecialchars(__t('configurator.lock_state_off', [], 'OFF')) ?></span>
+                </div>
+                <div class="checkbox-card-hint"><?= htmlspecialchars(__t('configurator.quiz_locked_hint', [], 'Prevents launching this specific quiz even if a student knows the password. Saved to the .conf file independently of global Maintenance mode (quiz_locked = on / off).')) ?></div>
+              </div>
+            </label>
           </div>
         </div>
 
@@ -2787,11 +2802,25 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     }
   }
 
+  function updateQuizLockedBadge() {
+    const cb = $('#cfgQuizLocked');
+    const badge = $('#quizLockedStateBadge');
+    if (!cb || !badge) return;
+    const isOn = !!cb.checked;
+    badge.textContent = isOn ? I18n.t('configurator.lock_state_on', null, 'ON') : I18n.t('configurator.lock_state_off', null, 'OFF');
+    badge.style.background = isOn ? '#fee2e2' : '#f1f5f9';
+    badge.style.borderColor = isOn ? '#ef4444' : '#cbd5e1';
+    badge.style.color = isOn ? '#991b1b' : '#475569';
+  }
+
   function updateCheckboxCardState(input) {
     if (!input) return;
     const card = input.closest('.checkbox-card');
     if (card) {
       card.classList.toggle('is-checked', !!input.checked);
+    }
+    if (input.id === 'cfgQuizLocked') {
+      updateQuizLockedBadge();
     }
   }
 
@@ -3529,7 +3558,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     const allConfigInputs = [
       'cfgTargetFilename', 'cfgSubject', 'cfgTitle', 'cfgAllowStudentSelectConfig',
       'cfgDescription', 'cfgShowDescription', 'cfgAllowChangeLanguage', 'cfgPassword',
-      'cfgStudentGroup', 'cfgLockStudentGroup', 'cfgUppercaseStudentName',
+      'cfgStudentGroup', 'cfgLockStudentGroup', 'cfgUppercaseStudentName', 'cfgQuizLocked',
       'cfgAdditionalQuestionsEnabled', 'cfgAdditionalMultiCount', 'cfgAdditionalSingleCount', 'cfgAdditionalOpenCount',
       'cfgTimeMinutes', 'cfgPointsPerQ', 'cfgQuestionVersion', 'cfgShuffleQuestions',
       'cfgShuffleAnswers', 'cfgShowSummary', 'cfgBlockIp', 'cfgMaxAttemptsPerIp',
@@ -4094,6 +4123,10 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
       $('#cfgLockStudentGroup').checked = false;
       updateCheckboxCardState($('#cfgLockStudentGroup'));
     }
+    if ($('#cfgQuizLocked')) {
+      $('#cfgQuizLocked').checked = false;
+      updateCheckboxCardState($('#cfgQuizLocked'));
+    }
     if ($('#cfgUppercaseStudentName')) {
       $('#cfgUppercaseStudentName').checked = false;
       updateCheckboxCardState($('#cfgUppercaseStudentName'));
@@ -4235,6 +4268,10 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
         } else if (lk === 'lock_student_group' || lk === 'lock_group') {
           const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
           const el = $('#cfgLockStudentGroup');
+          if (el) { el.checked = isY; updateCheckboxCardState(el); }
+        } else if (lk === 'quiz_locked' || lk === 'test_locked' || lk === 'locked') {
+          const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
+          const el = $('#cfgQuizLocked');
           if (el) { el.checked = isY; updateCheckboxCardState(el); }
         } else if (lk === 'uppercase_student_name' || lk === 'uppercase_name' || lk === 'student_name_uppercase') {
           const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
@@ -5355,6 +5392,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     const studentGrp = ($('#cfgStudentGroup') ? $('#cfgStudentGroup').value.trim() : '');
     const lockStudentGrp = ($('#cfgLockStudentGroup') && $('#cfgLockStudentGroup').checked) ? 'yes' : 'no';
     const uppercaseStudentName = ($('#cfgUppercaseStudentName') && $('#cfgUppercaseStudentName').checked) ? 'yes' : 'no';
+    const quizLocked = ($('#cfgQuizLocked') && $('#cfgQuizLocked').checked) ? 'on' : 'off';
     const avail = getQuizAvailableQuestionTypes();
     const additionalEnabled = ($('#cfgAdditionalQuestionsEnabled') && $('#cfgAdditionalQuestionsEnabled').checked) ? 'yes' : 'no';
     const additionalMulti = avail.hasMulti ? Math.max(0, parseInt($('#cfgAdditionalMultiCount') ? $('#cfgAdditionalMultiCount').value : 0, 10) || 0) : 0;
@@ -5395,6 +5433,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     lines.push(`student_group = ${studentGrp}`);
     lines.push(`lock_student_group = ${lockStudentGrp}`);
     lines.push(`uppercase_student_name = ${uppercaseStudentName}`);
+    lines.push(`quiz_locked = ${quizLocked}`);
     lines.push(`additional_questions_enabled = ${additionalEnabled}`);
     lines.push(`additional_questions_multi = ${additionalMulti}`);
     lines.push(`additional_questions_single = ${additionalSingle}`);
@@ -6201,6 +6240,10 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     if ($('#cfgBlockStudentId')) {
       $('#cfgBlockStudentId').checked = true;
       updateCheckboxCardState($('#cfgBlockStudentId'));
+    }
+    if ($('#cfgQuizLocked')) {
+      $('#cfgQuizLocked').checked = false;
+      updateCheckboxCardState($('#cfgQuizLocked'));
     }
     if ($('#cfgAdditionalQuestionsEnabled')) {
       $('#cfgAdditionalQuestionsEnabled').checked = false;

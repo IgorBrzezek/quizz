@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Wersja 0.0.9 | (c) Igor Brzeżek - NETStudio Sp. z o.o.
  */
 if (!defined('QUIZZ_APP_VERSION')) {
-    define('QUIZZ_APP_VERSION', '0.0.10');
+    define('QUIZZ_APP_VERSION', '0.0.11');
 }
 
 if (!function_exists('quizz_app_version')) {

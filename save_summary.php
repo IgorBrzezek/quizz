@@ -448,6 +448,7 @@ function read_config($confIdentifier = ''): array
     $uppercaseStudentName = false;
     $maxAttempts = 1;
     $maint = false;
+    $quizLocked = false;
     $maintImg = 'UnderConstruction.png';
     $statsLogging = [
         'save_student_name' => true,
@@ -486,6 +487,7 @@ function read_config($confIdentifier = ''): array
             'block_repeat_student_id' => false,
             'max_attempts_per_ip' => 1,
             'maintenance_mode' => false,
+            'quiz_locked' => false,
             'maintenance_image' => 'UnderConstruction.png',
             'stats_logging' => $statsLogging
         ];
@@ -521,6 +523,8 @@ function read_config($confIdentifier = ''): array
                 $maxAttempts = max(1, (int) $valClean);
             } elseif ($k === 'maintenance_mode' || $k === 'maintenance' || $k === 'maintance_mode') {
                 $maint = $valBool;
+            } elseif (in_array($k, ['quiz_locked', 'test_locked', 'locked'], true)) {
+                $quizLocked = $valBool;
             } elseif ($k === 'uppercase_student_name' || $k === 'uppercase_name' || $k === 'student_name_uppercase') {
                 $uppercaseStudentName = $valBool;
             } elseif (in_array($k, ['maintenance_image', 'maintenance_img', 'maintance_image'], true)) {
@@ -535,6 +539,7 @@ function read_config($confIdentifier = ''): array
         'uppercase_student_name' => $uppercaseStudentName,
         'max_attempts_per_ip' => $maxAttempts,
         'maintenance_mode' => $maint,
+        'quiz_locked' => $quizLocked,
         'maintenance_image' => $maintImg,
         'stats_logging' => $statsLogging
     ];
@@ -877,6 +882,8 @@ function access_payload(string $ip, array $config, array $registry, string $stud
     $maxAttempts = max(1, (int) ($config['max_attempts_per_ip'] ?? 1));
     $globalMaint = get_global_maintenance_status_summary();
     $maintenance = (bool) $globalMaint['maintenance'];
+    $quizLocked = (bool) ($config['quiz_locked'] ?? false);
+    $quizLockedMsg = $quizLocked ? __t('api.quiz_locked', [], 'This quiz is currently locked by the instructor and cannot be started.') : null;
     $maintImage = $globalMaint['image'] ?: 'UnderConstruction.png';
     $attempts = $entry ? (int) ($entry['attempts'] ?? 0) : 0;
     $blocked = $blockEnabled && $attempts >= $maxAttempts;
@@ -934,7 +941,9 @@ function access_payload(string $ip, array $config, array $registry, string $stud
         'maintenance' => $maintenance,
         'maintenanceMode' => $maintenance,
         'maintenanceImage' => $maintImage,
-        'allowed' => !$blocked && !$studentBlocked && !$maintenance,
+        'quizLocked' => $quizLocked,
+        'quizLockedMessage' => $quizLockedMsg,
+        'allowed' => !$blocked && !$studentBlocked && !$maintenance && !$quizLocked,
         'serverTime' => date('Y-m-d H:i:s'),
         'attempts' => $attempts,
     ];
@@ -2430,6 +2439,7 @@ if ($method === 'GET') {
             $version = QUIZZ_APP_VERSION;
             $allowStudent = false;
             $maint = false;
+            $quizLocked = false;
             $maintImg = 'UnderConstruction.png';
             $qCount = 0;
             $totalQuestions = 0;
@@ -2464,6 +2474,8 @@ if ($method === 'GET') {
                         $allowStudent = in_array(strtolower($vl), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
                     } elseif (in_array($kl, ['maintenance_mode', 'maintenance', 'maintance_mode'])) {
                         $maint = in_array(strtolower($vl), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
+                    } elseif (in_array($kl, ['quiz_locked', 'test_locked', 'locked'], true)) {
+                        $quizLocked = in_array(strtolower($vl), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
                     } elseif (in_array($kl, ['maintenance_image', 'maintenance_img', 'maintance_image'])) {
                         $maintImg = $vl;
                     }
@@ -2506,6 +2518,7 @@ if ($method === 'GET') {
                 'version' => $version,
                 'allowStudentSelectConfig' => $allowStudent,
                 'maintenanceMode' => $maint,
+                'quizLocked' => $quizLocked,
                 'maintenanceImage' => $maintImg,
                 'questionCount' => $effectiveQCount,
                 'totalQuestions' => $totalQuestions > 0 ? $totalQuestions : $effectiveQCount,
@@ -2651,6 +2664,13 @@ if ($method === 'POST') {
                 'maintenance' => true,
                 'maintenanceImage' => $cfg['maintenanceImage'],
             ], 503);
+        }
+        if (!empty($cfg['quizLocked']) || !empty($access['quizLocked'])) {
+            respond([
+                'ok' => false,
+                'error' => __t('api.quiz_locked', [], 'This quiz is currently locked by the instructor and cannot be started.'),
+                'quizLocked' => true,
+            ], 403);
         }
 
         $requiredPassword = (string)($cfg['password'] ?? '');

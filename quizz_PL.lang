@@ -233,7 +233,9 @@
     "shuffle_answers": "Losowanie kolejności odpowiedzi",
     "time_unlimited": "Bez limitu",
     "title": "Quiz kontrolny - wersja {version}",
-    "default_builtin_config": "domyślna wbudowana"
+    "default_builtin_config": "domyślna wbudowana",
+    "quiz_locked_notice": "Ten quiz jest obecnie zablokowany przez prowadzącego i nie można go uruchomić.",
+    "locked_badge": "ZABLOKOWANY"
   },
   "configurator": {
     "hero_title": "Ustawienia testu i bazy pytań",
@@ -623,7 +625,11 @@
     "additional_q_type_multi": "Multi",
     "additional_q_type_single": "Single",
     "additional_q_type_open": "Open",
-    "active_config_label": "Aktywna konfiguracja"
+    "active_config_label": "Aktywna konfiguracja",
+    "quiz_locked_title": "Blokada wybranego quizu (ON / OFF)",
+    "quiz_locked_hint": "Uniemożliwia uruchomienie tego konkretnego quizu nawet po podaniu poprawnego hasła. Zapisywana w pliku .conf niezależnie od globalnej przerwy technicznej (quiz_locked = on / off).",
+    "lock_state_on": "ON",
+    "lock_state_off": "OFF"
   },
   "editor": {
     "brand_title": "Edytor bazy pytań",
@@ -1743,7 +1749,8 @@
     "quiz_session_expired": "Sesja quizu wygasła lub została już zakończona.",
     "quiz_session_invalid_data": "Nieprawidłowe dane sesji quizu.",
     "quiz_ip_mismatch": "Sesja quizu została rozpoczęta z innego adresu IP.",
-    "quiz_student_mismatch": "Dane studenta nie zgadzają się z rozpoczętą sesją."
+    "quiz_student_mismatch": "Dane studenta nie zgadzają się z rozpoczętą sesją.",
+    "quiz_locked": "Ten quiz jest obecnie zablokowany przez prowadzącego i nie można go uruchomić."
   },
   "login": {
     "page_title": "Panel administracyjny - logowanie",

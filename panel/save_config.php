@@ -2447,6 +2447,7 @@ HTML;
             $version = QUIZZ_APP_VERSION;
             $allowStudent = false;
             $maint = false;
+            $quizLocked = false;
             $maintImg = 'UnderConstruction.png';
             $qCount = 0;
             $totalQuestions = 0;
@@ -2481,6 +2482,8 @@ HTML;
                         $allowStudent = in_array(strtolower($vl), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
                     } elseif (in_array($kl, ['maintenance_mode', 'maintenance', 'maintance_mode'])) {
                         $maint = in_array(strtolower($vl), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
+                    } elseif (in_array($kl, ['quiz_locked', 'test_locked', 'locked'], true)) {
+                        $quizLocked = in_array(strtolower($vl), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
                     } elseif (in_array($kl, ['maintenance_image', 'maintenance_img', 'maintance_image'])) {
                         $maintImg = $vl;
                     }
@@ -2523,6 +2526,7 @@ HTML;
                 'version' => $version,
                 'allowStudentSelectConfig' => $allowStudent,
                 'maintenanceMode' => $maint,
+                'quizLocked' => $quizLocked,
                 'maintenanceImage' => $maintImg,
                 'questionCount' => $effectiveQCount,
                 'totalQuestions' => $totalQuestions > 0 ? $totalQuestions : $effectiveQCount,

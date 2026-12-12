@@ -38,7 +38,7 @@ quizz_GitHub/
 |-- quizz.php                # Student quiz interface and client workflow
 |-- save_summary.php         # Quiz API (start, ping, submit, grading, export, files)
 |-- i18n.php                 # Multi-language loader and translation helper
-|-- version.php              # Application version constant (QUIZZ_APP_VERSION = '0.0.10')
+|-- version.php              # Application version constant (QUIZZ_APP_VERSION = '0.0.11')
 |-- .htaccess                # Root Apache security headers, rewrites, sensitive file blocks
 |-- config_files/            # INI-style *.conf quiz definitions & active_config.json
 |-- questions/               # JSON and TXT question banks (denied over direct HTTP)

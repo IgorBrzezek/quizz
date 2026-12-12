@@ -233,7 +233,9 @@
     "shuffle_answers": "Shuffle answer choices",
     "time_unlimited": "Unlimited",
     "title": "Control Quiz - version {version}",
-    "default_builtin_config": "built-in default"
+    "default_builtin_config": "built-in default",
+    "quiz_locked_notice": "This quiz is currently locked by the instructor and cannot be started.",
+    "locked_badge": "LOCKED"
   },
   "configurator": {
     "hero_title": "Test Settings and Question Database",
@@ -623,7 +625,11 @@
     "additional_q_type_multi": "Multi",
     "additional_q_type_single": "Single",
     "additional_q_type_open": "Open",
-    "active_config_label": "Active configuration"
+    "active_config_label": "Active configuration",
+    "quiz_locked_title": "Lock this quiz (ON / OFF)",
+    "quiz_locked_hint": "Prevents launching this specific quiz even if a student knows the password. Saved to the .conf file independently of global Maintenance mode (quiz_locked = on / off).",
+    "lock_state_on": "ON",
+    "lock_state_off": "OFF"
   },
   "editor": {
     "brand_title": "Question Database Editor",
@@ -1743,7 +1749,8 @@
     "quiz_session_expired": "The quiz session has expired or was already finished.",
     "quiz_session_invalid_data": "Invalid quiz session data.",
     "quiz_ip_mismatch": "The quiz session was started from a different IP address.",
-    "quiz_student_mismatch": "The student data does not match the started session."
+    "quiz_student_mismatch": "The student data does not match the started session.",
+    "quiz_locked": "This quiz is currently locked by the instructor and cannot be started."
   },
   "login": {
     "page_title": "Administration panel - sign in",

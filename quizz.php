@@ -114,6 +114,7 @@ function parse_conf_text_quiz(string $text): array {
         'showRuleIndexLimit' => true,
         'showRuleGradeScale' => true,
         'maintenanceMode' => false,
+        'quizLocked' => false,
         'maintenanceImage' => 'UnderConstruction.png',
         'allowStudentSelectConfig' => false,
         'showDescription' => false,
@@ -172,6 +173,7 @@ function parse_conf_text_quiz(string $text): array {
             elseif ($lk === 'show_rule_index_limit') $cfg['showRuleIndexLimit'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif ($lk === 'show_rule_grade_scale') $cfg['showRuleGradeScale'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif (in_array($lk, ['maintenance_mode', 'maintenance', 'maintance_mode'], true)) $cfg['maintenanceMode'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
+            elseif (in_array($lk, ['quiz_locked', 'test_locked', 'locked'], true)) $cfg['quizLocked'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
             elseif (in_array($lk, ['maintenance_image', 'maintenance_img', 'maintance_image'], true)) $cfg['maintenanceImage'] = $v ?: 'UnderConstruction.png';
             elseif ($lk === 'allow_student_select_config') $cfg['allowStudentSelectConfig'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif ($lk === 'show_description' || $lk === 'show_quiz_info') $cfg['showDescription'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
@@ -337,6 +339,7 @@ if ($activeAllowsSelect) {
 $globalMaint = get_global_maintenance_status_quiz($confDir, $baseDir);
 $isMaintenance = (bool)$globalMaint['maintenance'];
 $maintImage = $globalMaint['image'] ?: 'UnderConstruction.png';
+$isQuizLocked = !empty($cfg['quizLocked']);
 
 $passwordRequired = trim((string)($cfg['password'] ?? '')) !== '';
 $cfg['passwordRequired'] = $passwordRequired;
@@ -352,6 +355,8 @@ $serverPayload = [
     'isMaintenance' => $isMaintenance,
     'maintenanceImage' => $maintImage,
     'maintenanceMessage' => $isMaintenance ? __t('quizz.server_in_maintenance') : '',
+    'isQuizLocked' => $isQuizLocked,
+    'quizLockedMessage' => $isQuizLocked ? __t('quizz.quiz_locked_notice', [], 'This quiz is currently locked by the instructor and cannot be started.') : '',
     'isBlocked' => $isBlocked,
     'blockMessage' => $blockMessage,
     'attemptsLeft' => $attemptsLeft,
@@ -365,6 +370,10 @@ $serverPayload = [
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= htmlspecialchars(__t('quizz.title', ['version' => QUIZZ_APP_VERSION], 'Quiz kontrolny - wersja ' . QUIZZ_APP_VERSION)) ?></title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
 <style>
 * {
   box-sizing: border-box;
@@ -1486,11 +1495,12 @@ footer.footer a:hover {
           </div>
         </div>
 
+        <div id="quizLockedNotice" class="notice notice-danger" <?= $isQuizLocked ? '' : 'hidden' ?>><?= htmlspecialchars(__t('quizz.quiz_locked_notice', [], 'This quiz is currently locked by the instructor and cannot be started.')) ?></div>
         <div id="ipNotice" class="notice notice-danger" hidden></div>
         <div id="startError" class="error-text" role="alert"></div>
 
         <div style="margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-          <button type="submit" class="btn btn-primary btn-lg" id="startBtn"><?= htmlspecialchars(__t('quizz.start_quiz_btn')) ?></button>
+          <button type="submit" class="btn btn-primary btn-lg" id="startBtn" <?= ($isQuizLocked || $isBlocked) ? 'disabled' : '' ?>><?= htmlspecialchars(__t('quizz.start_quiz_btn')) ?></button>
           <span style="font-size:0.82rem;color:var(--muted)"><?= htmlspecialchars(__t('quizz.auto_finish_hint')) ?></span>
         </div>
 
@@ -1762,6 +1772,7 @@ footer.footer a:hover {
         }
 
         if (window.__SERVER_CONFIG__.isBlocked) {
+          state.ipBlocked = true;
           const notice = $('#ipNotice');
           if (notice) {
             notice.textContent = window.__SERVER_CONFIG__.blockMessage || I18n.t('quizz.ip_blocked');
@@ -1769,6 +1780,7 @@ footer.footer a:hover {
           }
           if ($('#startBtn')) $('#startBtn').disabled = true;
         }
+        syncQuizLockUi();
 
         if ($('#screen-start')) $('#screen-start').hidden = false;
         renderRules();
@@ -1819,6 +1831,20 @@ footer.footer a:hover {
     } catch (err) {
       showError(err.message || String(err));
     }
+  }
+
+  function syncQuizLockUi(msg) {
+    const isLocked = Boolean((state.cfg && state.cfg.quizLocked) || (window.__SERVER_CONFIG__ && window.__SERVER_CONFIG__.isQuizLocked && !state.cfg));
+    const lockNotice = $('#quizLockedNotice');
+    if (lockNotice) {
+      lockNotice.textContent = msg || I18n.t('quizz.quiz_locked_notice', null, 'This quiz is currently locked by the instructor and cannot be started.');
+      lockNotice.hidden = !isLocked;
+    }
+    const startBtn = $('#startBtn');
+    if (startBtn) {
+      startBtn.disabled = Boolean(isLocked || state.ipBlocked);
+    }
+    return isLocked;
   }
 
   function updateUiWithConfig() {
@@ -1885,6 +1911,7 @@ footer.footer a:hover {
       langWrap.hidden = !allowLang;
       langWrap.style.display = allowLang ? '' : 'none';
     }
+    syncQuizLockUi();
   }
 
   async function setupStudentConfigSelector() {
@@ -1913,7 +1940,8 @@ footer.footer a:hover {
         select.innerHTML = configs.map(c => {
           const isSelected = (c.filename === state.configSource);
           const qCount = c.questionCount > 0 ? ` (${I18n.t('quizz.questions_unit', {count: c.questionCount})})` : '';
-          return `<option value="${escapeHtml(c.filename)}" ${isSelected ? 'selected' : ''}>${escapeHtml(c.subject || c.title || c.filename)}${qCount}</option>`;
+          const lockedTag = c.quizLocked ? ` [${I18n.t('quizz.locked_badge', null, 'LOCKED')}]` : '';
+          return `<option value="${escapeHtml(c.filename)}" ${isSelected ? 'selected' : ''}>${escapeHtml(c.subject || c.title || c.filename)}${qCount}${escapeHtml(lockedTag)}</option>`;
         }).join('');
 
         if (btn && !btn.dataset.bound) {
@@ -1924,6 +1952,9 @@ footer.footer a:hover {
             btn.disabled = true;
             btn.textContent = I18n.t('quizz.loading', null, 'Loading...');
             try {
+              state.ipBlocked = false;
+              const ipNotice = $('#ipNotice');
+              if (ipNotice) ipNotice.hidden = true;
               const text = await loadConfigText(chosen);
               state.cfg = parseConfig(text);
               state.configSource = chosen;
@@ -1931,6 +1962,8 @@ footer.footer a:hover {
               renderRules();
               if (state.cfg.maintenanceMode) {
                 showMaintenanceScreen(null, state.cfg.maintenanceImage);
+              } else if (location.protocol !== 'file:') {
+                await checkIpAccess(chosen);
               }
             } catch (err) {
               alert(I18n.t('quizz.questions_package_error', {error: err.message}));
@@ -2110,6 +2143,7 @@ LAB8_90_30_pytania_proste.json = 2
       version: window.__APP_VERSION__,
       hasExplicitSubject: false,
       maintenanceMode: false,
+      quizLocked: false,
       maintenanceImage: 'UnderConstruction.png',
       allowStudentSelectConfig: false,
       showDescription: false,
@@ -2193,6 +2227,9 @@ LAB8_90_30_pytania_proste.json = 2
         if (lk === 'show_rule_grade_scale') res.showRuleGradeScale = /^(1|true|yes|tak|on|y)$/i.test(val);
         if (lk === 'maintenance_mode' || lk === 'maintenance' || lk === 'maintance_mode') {
           res.maintenanceMode = /^(1|true|yes|tak|y|on|aktywny|włączony)$/i.test(val);
+        }
+        if (lk === 'quiz_locked' || lk === 'test_locked' || lk === 'locked') {
+          res.quizLocked = /^(1|true|yes|tak|y|on|aktywny|włączony)$/i.test(val);
         }
         if (lk === 'maintenance_image' || lk === 'maintenance_img' || lk === 'maintance_image') {
           res.maintenanceImage = val;
@@ -2315,13 +2352,15 @@ LAB8_90_30_pytania_proste.json = 2
     }
   }
 
-  async function checkIpAccess() {
+  async function checkIpAccess(configName = '') {
     try {
       const langParam = encodeURIComponent(window.__I18N_LANG__ || 'EN');
+      const targetCfg = configName || state.configSource || '';
+      const quizParam = targetCfg ? `&quiz=${encodeURIComponent(targetCfg)}` : '';
       const candidates = [
-        `save_summary.php?action=check_ip&lang=${langParam}&t=${Date.now()}`,
-        `api/quiz_access?lang=${langParam}&t=${Date.now()}`,
-        `api/check_ip?lang=${langParam}&t=${Date.now()}`
+        `save_summary.php?action=check_ip&lang=${langParam}${quizParam}&t=${Date.now()}`,
+        `api/quiz_access?lang=${langParam}${quizParam}&t=${Date.now()}`,
+        `api/check_ip?lang=${langParam}${quizParam}&t=${Date.now()}`
       ];
       for (const url of candidates) {
         try {
@@ -2338,7 +2377,13 @@ LAB8_90_30_pytania_proste.json = 2
             showMaintenanceScreen(data.message, data.maintenanceImage);
             return data;
           }
+          if (data && data.quizLocked) {
+            if (!state.cfg) state.cfg = {};
+            state.cfg.quizLocked = true;
+            syncQuizLockUi(data.quizLockedMessage);
+          }
           if (data && data.blocked) {
+            state.ipBlocked = true;
             const notice = $('#ipNotice');
             if (notice) {
               notice.hidden = false;
@@ -2521,6 +2566,12 @@ LAB8_90_30_pytania_proste.json = 2
       return;
     }
 
+    if (state.cfg && state.cfg.quizLocked) {
+      syncQuizLockUi();
+      $('#startError').textContent = I18n.t('quizz.quiz_locked_notice', null, 'This quiz is currently locked by the instructor and cannot be started.');
+      return;
+    }
+
     $('#startBtn').disabled = true;
     $('#startBtn').textContent = I18n.t('quizz.preparing_questions');
 
@@ -2574,6 +2625,11 @@ LAB8_90_30_pytania_proste.json = 2
       if (data && data.maintenance) {
         state.errorShown = true;
         showMaintenanceScreen(errMsg, data.maintenanceImage);
+      } else if (data && data.quizLocked) {
+        state.errorShown = true;
+        if (state.cfg) state.cfg.quizLocked = true;
+        syncQuizLockUi(errMsg);
+        $('#startError').textContent = errMsg;
       } else if (data && (data.ipBlocked || data.studentBlocked)) {
         state.errorShown = true;
         $('#startError').textContent = errMsg;

@@ -36,7 +36,7 @@ Scroll down to configure which files feed the quiz, module limits, and `[grades]
 1. **Closed-question files (`[files]`)**: Filter by format (`json` / `txt`), source (`lectures` / `exercises`), or level, then set how many questions to draw from each file (e.g., `q_example_multi_EN.json = 5`, `q_example_single_EN.json = 5`).
 2. **Open-question files (`[open_files]`)**: Select open-ended banks (e.g., `q_example_open_EN.json = 5`). Students will answer them in a textarea for later manual grading in `panel/stats.php`.
 3. **Grading scale (`[grades]`)**: Define percentage thresholds (or absolute points without `%`) for `2.0`, `3.0`, `3.5`, `4.0`, `4.5`, and `5.0`.
-4. **Access rules & logging (`[test]`, `[stats_logging]`)**: Configure time limit (`time_minutes`), `points_per_question`, question/answer shuffling, `password` protection, `student_group` lock, repeat IP (`block_repeat_ip`, `max_attempts_per_ip`) and student ID (`block_repeat_student_id`) controls, `additional_questions_*` recovery options, and detailed JSON/CSV logging toggles.
+4. **Access rules & logging (`[test]`, `[stats_logging]`)**: Configure time limit (`time_minutes`), `points_per_question`, question/answer shuffling, `password` protection, per-quiz lock (`quiz_locked = on / off`), `student_group` lock, repeat IP (`block_repeat_ip`, `max_attempts_per_ip`) and student ID (`block_repeat_student_id`) controls, `additional_questions_*` recovery options, and detailed JSON/CSV logging toggles.
 
 ---
 
@@ -119,3 +119,4 @@ generate_attempt_json = yes
 - Access to `panel/configurator.php` and `panel/save_config.php` requires a valid `QUIZZADMSESS` admin session plus CSRF token and Same-Origin validation on every write action.
 - `config_files/.htaccess` denies direct HTTP retrieval of `.conf` files and `active_config.json`, preventing students from inspecting optional quiz `password` values or `[files]` selections directly.
 - Set strong passwords rather than leaving `password =` blank when proctoring live exams across open networks.
+- Use **Lock this quiz (ON / OFF)** (`quiz_locked = on` in `[test]`) to lock an individual quiz `.conf` profile without placing the whole platform in Maintenance Mode. Even if a student knows the quiz password, the server rejects attempts to start a locked quiz.

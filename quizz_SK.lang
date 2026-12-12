@@ -233,7 +233,9 @@
     "shuffle_answers": "Náhodné poradie odpovedí",
     "time_unlimited": "Bez limitu",
     "title": "Kontrolný kvíz - verzia {version}",
-    "default_builtin_config": "vstavaná predvolená"
+    "default_builtin_config": "vstavaná predvolená",
+    "quiz_locked_notice": "Tento kvíz je momentálne uzamknutý vyučujúcim a nie je možné ho spustiť.",
+    "locked_badge": "UZAMKNUTÝ"
   },
   "configurator": {
     "hero_title": "Nastavenia testu a databázy otázok",
@@ -623,7 +625,11 @@
     "additional_q_type_multi": "Multi",
     "additional_q_type_single": "Single",
     "additional_q_type_open": "Open",
-    "active_config_label": "Aktívna konfigurácia"
+    "active_config_label": "Aktívna konfigurácia",
+    "quiz_locked_title": "Uzamknúť tento kvíz (ON / OFF)",
+    "quiz_locked_hint": "Zabráni spusteniu tohto konkrétneho kvízu aj v prípade, že študent pozná heslo. Ukladá sa do súboru .conf nezávisle od globálneho režimu údržby (quiz_locked = on / off).",
+    "lock_state_on": "ON",
+    "lock_state_off": "OFF"
   },
   "editor": {
     "brand_title": "Editor databázy otázok",
@@ -1743,7 +1749,8 @@
     "quiz_session_expired": "Relácia kvízu vypršala alebo už bola ukončená.",
     "quiz_session_invalid_data": "Neplatné údaje relácie kvízu.",
     "quiz_ip_mismatch": "Relácia kvízu bola spustená z inej adresy IP.",
-    "quiz_student_mismatch": "Údaje študenta sa nezhodujú so spustenou reláciou."
+    "quiz_student_mismatch": "Údaje študenta sa nezhodujú so spustenou reláciou.",
+    "quiz_locked": "Tento kvíz je momentálne uzamknutý vyučujúcim a nie je možné ho spustiť."
   },
   "login": {
     "page_title": "Administračný panel - prihlásenie",

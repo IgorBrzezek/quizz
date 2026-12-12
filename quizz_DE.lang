@@ -233,7 +233,9 @@
     "shuffle_answers": "Antwortreihenfolge mischen",
     "time_unlimited": "Unbegrenzt",
     "title": "Kontrollquiz - Version {version}",
-    "default_builtin_config": "integrierter Standard"
+    "default_builtin_config": "integrierter Standard",
+    "quiz_locked_notice": "Dieses Quiz ist derzeit von der Lehrkraft gesperrt und kann nicht gestartet werden.",
+    "locked_badge": "GESPERRT"
   },
   "configurator": {
     "hero_title": "Testeinstellungen und Fragenbank",
@@ -623,7 +625,11 @@
     "additional_q_type_multi": "Multi",
     "additional_q_type_single": "Single",
     "additional_q_type_open": "Open",
-    "active_config_label": "Aktive Konfiguration"
+    "active_config_label": "Aktive Konfiguration",
+    "quiz_locked_title": "Dieses Quiz sperren (ON / OFF)",
+    "quiz_locked_hint": "Verhindert den Start dieses bestimmten Quiz, selbst wenn ein Studierender das Passwort kennt. Wird unabhängig vom globalen Wartungsmodus in der .conf-Datei gespeichert (quiz_locked = on / off).",
+    "lock_state_on": "ON",
+    "lock_state_off": "OFF"
   },
   "editor": {
     "brand_title": "Fragenbank-Editor",
@@ -1743,7 +1749,8 @@
     "quiz_session_expired": "Die Quiz-Sitzung ist abgelaufen oder wurde bereits beendet.",
     "quiz_session_invalid_data": "Ungültige Daten der Quiz-Sitzung.",
     "quiz_ip_mismatch": "Die Quiz-Sitzung wurde von einer anderen IP-Adresse gestartet.",
-    "quiz_student_mismatch": "Die Studentendaten stimmen nicht mit der gestarteten Sitzung überein."
+    "quiz_student_mismatch": "Die Studentendaten stimmen nicht mit der gestarteten Sitzung überein.",
+    "quiz_locked": "Dieses Quiz ist derzeit von der Lehrkraft gesperrt und kann nicht gestartet werden."
   },
   "login": {
     "page_title": "Administrationsbereich - Anmeldung",

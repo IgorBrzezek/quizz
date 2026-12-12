@@ -272,6 +272,10 @@ if (is_dir($questionsDir)) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= htmlspecialchars(__t('converter.page_title', [], 'Question Format Converter XML Moodle / JSON / TXT - Admin Panel')) ?> | <?= htmlspecialchars(__t('common.version', ['version' => QUIZZ_APP_VERSION])) ?></title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
 <!-- Wspólne style panelu administracyjnego -->
 <link rel="stylesheet" href="css/common.css?v=<?= QUIZZ_APP_VERSION ?>">
 <!-- Style modułu konwertera -->

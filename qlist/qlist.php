@@ -647,6 +647,10 @@ $initialDataPayload = [
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= htmlspecialchars(__t('qlist.page_title', [], 'Question List - Question Browser')) ?> | <?= htmlspecialchars(__t('common.version', ['version' => QUIZZ_APP_VERSION])) ?></title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32x32.png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
 <link rel="stylesheet" href="../panel/css/common.css?v=<?= QUIZZ_APP_VERSION ?>">
 <style>
 * {

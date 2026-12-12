@@ -233,7 +233,9 @@
     "shuffle_answers": "Случайный порядок ответов",
     "time_unlimited": "Без ограничений",
     "title": "Контрольный тест - версия {version}",
-    "default_builtin_config": "встроенная по умолчанию"
+    "default_builtin_config": "встроенная по умолчанию",
+    "quiz_locked_notice": "Этот квиз в данный момент заблокирован преподавателем и не может быть запущен.",
+    "locked_badge": "ЗАБЛОКИРОВАНО"
   },
   "configurator": {
     "hero_title": "Настройки тестирования и базы вопросов",
@@ -623,7 +625,11 @@
     "additional_q_type_multi": "Multi",
     "additional_q_type_single": "Single",
     "additional_q_type_open": "Open",
-    "active_config_label": "Активная конфигурация"
+    "active_config_label": "Активная конфигурация",
+    "quiz_locked_title": "Заблокировать этот квиз (ON / OFF)",
+    "quiz_locked_hint": "Блокирует запуск этого конкретного квиза, даже если студент знает пароль. Сохраняется в файле .conf независимо от глобального режима технического обслуживания (quiz_locked = on / off).",
+    "lock_state_on": "ON",
+    "lock_state_off": "OFF"
   },
   "editor": {
     "brand_title": "Редактор базы вопросов",
@@ -1743,7 +1749,8 @@
     "quiz_session_expired": "Сеанс теста истёк или уже был завершён.",
     "quiz_session_invalid_data": "Недопустимые данные сеанса теста.",
     "quiz_ip_mismatch": "Сеанс теста запущен с другого IP-адреса.",
-    "quiz_student_mismatch": "Данные студента не совпадают с запущенным сеансом."
+    "quiz_student_mismatch": "Данные студента не совпадают с запущенным сеансом.",
+    "quiz_locked": "Этот квиз в данный момент заблокирован преподавателем и не может быть запущен."
   },
   "login": {
     "page_title": "Панель администрирования - вход",

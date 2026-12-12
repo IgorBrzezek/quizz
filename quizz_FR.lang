@@ -233,7 +233,9 @@
     "shuffle_answers": "Mélanger l'ordre des réponses",
     "time_unlimited": "Illimité",
     "title": "Quiz de contrôle - version {version}",
-    "default_builtin_config": "configuration intégrée par défaut"
+    "default_builtin_config": "configuration intégrée par défaut",
+    "quiz_locked_notice": "Ce quiz est actuellement verrouillé par l'enseignant et ne peut pas être démarré.",
+    "locked_badge": "VERROUILLÉ"
   },
   "configurator": {
     "hero_title": "Paramètres du test et banque de questions",
@@ -623,7 +625,11 @@
     "additional_q_type_multi": "Multi",
     "additional_q_type_single": "Single",
     "additional_q_type_open": "Open",
-    "active_config_label": "Configuration active"
+    "active_config_label": "Configuration active",
+    "quiz_locked_title": "Verrouiller ce quiz (ON / OFF)",
+    "quiz_locked_hint": "Empêche le lancement de ce quiz spécifique même si l'étudiant connaît le mot de passe. Enregistré dans le fichier .conf indépendamment du mode maintenance global (quiz_locked = on / off).",
+    "lock_state_on": "ON",
+    "lock_state_off": "OFF"
   },
   "editor": {
     "brand_title": "Éditeur de base de questions",
@@ -1743,7 +1749,8 @@
     "quiz_session_expired": "La session de quiz a expiré ou a déjà été terminée.",
     "quiz_session_invalid_data": "Données de session de quiz invalides.",
     "quiz_ip_mismatch": "La session de quiz a été démarrée depuis une autre adresse IP.",
-    "quiz_student_mismatch": "Les données de l'étudiant ne correspondent pas à la session démarrée."
+    "quiz_student_mismatch": "Les données de l'étudiant ne correspondent pas à la session démarrée.",
+    "quiz_locked": "Ce quiz est actuellement verrouillé par l'enseignant et ne peut pas être démarré."
   },
   "login": {
     "page_title": "Panneau d'administration - connexion",

@@ -1,0 +1,37 @@
+# ==============================================================================
+# images/.htaccess - restrict the public image directory
+#
+# Only raster image files may be served from this directory. Scripts and all
+# other file types are rejected, so a file dropped here cannot be executed as
+# PHP or any other server-side handler.
+# ==============================================================================
+
+Options -Indexes +FollowSymLinks
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    Require all denied
+    <FilesMatch "(?i)\.(?:png|jpe?g|gif|webp)$">
+        Require all granted
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+    <FilesMatch "(?i)\.(?:png|jpe?g|gif|webp)$">
+        Order deny,allow
+        Allow from all
+    </FilesMatch>
+</IfModule>
+
+# Disable server-side handlers even if the server configuration maps them by
+# default. The authorization rules above already reject these files, and this
+# block is an additional safety net for the whole directory.
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .phar .cgi .pl .py .shtml .shtm .stm
+    RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .phar
+</IfModule>

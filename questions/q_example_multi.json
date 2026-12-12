@@ -1,0 +1,287 @@
+{
+  "short_name": "LAN_MULTI",
+  "full_name": "Sieci LAN - pytania wielokrotnego wyboru (przykład)",
+  "version": "1.0.0",
+  "date": "2026-12-11",
+  "level": "3.0",
+  "source": "examples",
+  "category": "multi",
+  "type": "multi",
+  "language": "PL",
+  "questions": [
+    {
+      "task_number": 1,
+      "question_number": 1,
+      "type": "multi",
+      "question": "Które urządzenia sieciowe podejmują decyzję o przekazaniu ramki na podstawie adresu MAC?",
+      "answers": [
+        "Przełącznik Ethernetowy pracujący w warstwie łącza danych.",
+        "Most sieciowy łączący dwa segmenty sieci lokalnej.",
+        "Router IP wybierający trasę na podstawie adresu logicznego.",
+        "Koncentrator wieloportowy powtarzający sygnał elektryczny."
+      ],
+      "correct_answers": [
+        0,
+        1
+      ],
+      "correct_answer": [
+        0,
+        1
+      ],
+      "points": [
+        1,
+        1,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "task_number": 1,
+      "question_number": 2,
+      "type": "multi",
+      "question": "Które stwierdzenia dotyczące sieci VLAN są poprawne?",
+      "answers": [
+        "VLAN logicznie wydziela odrębną domenę rozgłoszeniową w obrębie infrastruktury przełączników.",
+        "Komunikacja między różnymi sieciami VLAN wymaga urządzenia lub interfejsu warstwy trzeciej.",
+        "VLAN automatycznie szyfruje cały ruch przesyłany między przełącznikami.",
+        "Port dostępowy przypisuje ramki niezaflagowane do jednej, określonej sieci VLAN."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        3
+      ],
+      "correct_answer": [
+        0,
+        1,
+        3
+      ],
+      "points": [
+        1,
+        1,
+        -3.0,
+        1
+      ]
+    },
+    {
+      "task_number": 1,
+      "question_number": 3,
+      "type": "multi",
+      "question": "Które stwierdzenia o protokole ARP w sieci IPv4 są poprawne?",
+      "answers": [
+        "ARP służy do odwzorowania adresu IPv4 na adres MAC interfejsu docelowego.",
+        "Zapytanie ARP jest zwykle wysyłane jako ramka rozgłoszeniowa.",
+        "Odpowiedź ARP jest zazwyczaj przesyłana bezpośrednio do nadawcy zapytania.",
+        "ARP zastępuje protokół DHCP przy przydzielaniu adresów IP."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    },
+    {
+      "task_number": 2,
+      "question_number": 4,
+      "type": "multi",
+      "question": "Które sytuacje mogą prowadzić do kolizji ramek w sieci Ethernet?",
+      "answers": [
+        "Praca wielu stacji w half-duplex przez koncentrator w jednej domenie kolizyjnej.",
+        "Niezgodność ustawień dupleksu na obu końcach łącza.",
+        "Połączenie przełącznika z kartą sieciową w trybie pełnego dupleksu.",
+        "Zastosowanie przełącznika z buforowaniem ramek i osobną domeną kolizyjną na każdym porcie."
+      ],
+      "correct_answers": [
+        0,
+        1
+      ],
+      "correct_answer": [
+        0,
+        1
+      ],
+      "points": [
+        1,
+        1,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "task_number": 2,
+      "question_number": 5,
+      "type": "multi",
+      "question": "Które parametry może przydzielić klientowi serwer DHCP w sieci IPv4?",
+      "answers": [
+        "Adres IP wraz z maską podsieci.",
+        "Adres bramy domyślnej.",
+        "Adres serwera DNS.",
+        "Adres MAC karty sieciowej klienta."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    },
+    {
+      "task_number": 2,
+      "question_number": 6,
+      "type": "multi",
+      "question": "Które zadania realizuje protokół STP w klasycznej sieci przełączników?",
+      "answers": [
+        "Wykrywanie pętli w topologii warstwy drugiej.",
+        "Wyznaczanie mostu głównego, czyli root bridge.",
+        "Blokowanie wybranych portów, aby przerwać pętle.",
+        "Routowanie pakietów IP między podsieciami."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    },
+    {
+      "task_number": 3,
+      "question_number": 7,
+      "type": "multi",
+      "question": "Które mechanizmy zwiększają bezpieczeństwo sieci LAN?",
+      "answers": [
+        "Uwierzytelnianie dostępu do portu za pomocą 802.1X.",
+        "Filtrowanie fałszywych serwerów DHCP przez DHCP snooping.",
+        "Ochrona przed fałszowaniem ARP przez Dynamic ARP Inspection.",
+        "Zastępowanie przełączników koncentratorami w celu uproszczenia okablowania."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    },
+    {
+      "task_number": 3,
+      "question_number": 8,
+      "type": "multi",
+      "question": "Które stwierdzenia dotyczące adresacji IPv4 i podsieci są poprawne?",
+      "answers": [
+        "Maska podsieci określa, które bity adresu należą do części sieciowej, a które do części hosta.",
+        "W podsieci z maską /24 dostępne są 254 adresy możliwe do przypisania hostom.",
+        "Adres rozgłoszeniowy podsieci nie może być przypisany do zwykłego hosta.",
+        "Dwa hosty z różnych podsieci komunikują się bezpośrednio bez udziału routera."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    },
+    {
+      "task_number": 3,
+      "question_number": 9,
+      "type": "multi",
+      "question": "Które rozwiązania są typowe dla miedzianego okablowania skrętkowego w sieci LAN?",
+      "answers": [
+        "Kabel kategorii 5e zakończony złączem RJ-45.",
+        "Kabel kategorii 6a zakończony złączem RJ-45.",
+        "Światłowód jednomodowy zakończony złączem LC.",
+        "Kabel koncentryczny zakończony złączem BNC."
+      ],
+      "correct_answers": [
+        0,
+        1
+      ],
+      "correct_answer": [
+        0,
+        1
+      ],
+      "points": [
+        1,
+        1,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "task_number": 3,
+      "question_number": 10,
+      "type": "multi",
+      "question": "Które stwierdzenia dotyczące sieci WLAN są poprawne?",
+      "answers": [
+        "Standardy WPA2 i WPA3 zapewniają szyfrowanie transmisji radiowej.",
+        "Dostęp do medium w sieci Wi-Fi jest regulowany przez mechanizm CSMA/CA.",
+        "Nazwa SSID służy do identyfikacji sieci bezprzewodowej.",
+        "Sieci Wi-Fi wykorzystują mechanizm CSMA/CD typowy dla klasycznego Ethernetu."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    }
+  ]
+}

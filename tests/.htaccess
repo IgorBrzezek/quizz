@@ -1,0 +1,21 @@
+# ==============================================================================
+# tests/.htaccess - bezwzględna ochrona wygenerowanych prac studentów (PDF/ZIP)
+# Wersja 0.0.9 | (c) Igor Brzeżek - NETStudio Sp. z o.o.
+#
+# Pobieranie i podgląd prac odbywa się wyłącznie przez panel prowadzącego,
+# za pośrednictwem backendu PHP (save_summary.php?action=download_test_file).
+# ==============================================================================
+
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+</IfModule>
+
+Options -Indexes
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

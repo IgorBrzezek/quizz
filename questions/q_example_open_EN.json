@@ -1,0 +1,83 @@
+{
+  "short_name": "LAN_OPEN_EN",
+  "full_name": "LAN fundamentals - open questions (example)",
+  "version": "1.0.0",
+  "date": "2026-12-11",
+  "level": "3.0",
+  "source": "examples",
+  "category": "open",
+  "type": "open",
+  "language": "EN",
+  "questions": [
+    {
+      "task_number": 1,
+      "question_number": 1,
+      "type": "open",
+      "question": "Explain the difference between a collision domain and a broadcast domain, and describe how a switch and VLANs affect these domains.",
+      "answer": "A collision domain is the area in which frames can collide when the medium is shared. A switch in full-duplex mode creates a separate collision domain on each port, so collisions are effectively eliminated in modern switched Ethernet. A broadcast domain is the set of devices that receive a broadcast frame. A switch by default keeps one broadcast domain, while VLANs divide the infrastructure into separate logical broadcast domains. Inter-VLAN traffic must be routed at Layer 3."
+    },
+    {
+      "task_number": 1,
+      "question_number": 2,
+      "type": "open",
+      "question": "Describe how an Ethernet switch learns MAC addresses and decides how to forward a frame.",
+      "answer": "The switch learns the source MAC address of each incoming frame and stores it in the MAC address table together with the ingress port and an aging timer. For a known unicast destination, it forwards the frame only to the recorded port. For an unknown unicast, broadcast, or multicast destination, it floods the frame to all ports in the same VLAN except the ingress port. The aging process removes stale entries so the table adapts to topology changes."
+    },
+    {
+      "task_number": 1,
+      "question_number": 3,
+      "type": "open",
+      "question": "Explain the DORA process in DHCP and the importance of DHCP snooping in a LAN.",
+      "answer": "In DHCP DORA, the client broadcasts a Discover message, the server replies with an Offer, the client sends a Request for the chosen offer, and the server confirms with an Acknowledgment. DHCP snooping treats ports facing clients as untrusted and ports facing legitimate DHCP servers or uplinks as trusted. It inspects DHCP messages, blocks rogue server offers on untrusted ports, and builds a binding table of client MAC, IP, VLAN, and port that can be used by other security features such as Dynamic ARP Inspection."
+    },
+    {
+      "task_number": 2,
+      "question_number": 4,
+      "type": "open",
+      "question": "Explain how ARP works and the threat of ARP spoofing. How does Dynamic ARP Inspection reduce this threat?",
+      "answer": "ARP resolves an IPv4 address to a MAC address. The sender broadcasts an ARP request, and the owner of the target address replies with its MAC address. In ARP spoofing, an attacker sends forged ARP replies to associate its own MAC address with the IP address of a legitimate host or gateway, which can redirect or intercept traffic. Dynamic ARP Inspection validates ARP packets on untrusted ports against the DHCP snooping binding table and drops packets whose MAC-to-IP mapping is inconsistent."
+    },
+    {
+      "task_number": 2,
+      "question_number": 5,
+      "type": "open",
+      "question": "Explain the concept of a VLAN and the difference between an access port and a trunk port. How is inter-VLAN routing implemented?",
+      "answer": "A VLAN is a logical Layer 2 segment that groups ports or devices into a separate broadcast domain regardless of physical location. An access port carries traffic for a single VLAN and usually sends untagged frames to an end device. A trunk port carries multiple VLANs and marks frames with 802.1Q tags. Inter-VLAN routing is performed by a Layer 3 device, either a router with subinterfaces or a Layer 3 switch with switched virtual interfaces."
+    },
+    {
+      "task_number": 2,
+      "question_number": 6,
+      "type": "open",
+      "question": "Describe the purpose of STP, how the root bridge is elected, and the role of port states in eliminating loops.",
+      "answer": "STP prevents Layer 2 loops that would otherwise cause broadcast storms and MAC table instability. Switches elect a root bridge using the lowest bridge ID, which consists of priority and MAC address. Each non-root switch selects a root port, and each segment selects a designated port. Redundant ports are placed in a blocking state, while active ports progress through listening, learning, and forwarding states so the topology remains loop-free."
+    },
+    {
+      "task_number": 3,
+      "question_number": 7,
+      "type": "open",
+      "question": "Explain the network address and the broadcast address of a subnet. Why do hosts in different subnets need a router to communicate?",
+      "answer": "The network address has all host bits set to zero and identifies the subnet itself. The broadcast address has all host bits set to one and is used to reach every host in the subnet; it cannot be assigned to a normal host. A host compares the destination address with its own subnet mask. If the destination is outside the local subnet, the host sends the packet to its default gateway, and the router forwards it between subnets."
+    },
+    {
+      "task_number": 3,
+      "question_number": 8,
+      "type": "open",
+      "question": "Describe how 802.1X port-based authentication works and identify the roles of the supplicant, authenticator, and authentication server.",
+      "answer": "802.1X provides port-based network access control. The supplicant is the client device requesting access, the authenticator is the switch port that controls access, and the authentication server is usually a RADIUS server that verifies credentials. Until authentication succeeds, the port remains unauthorized and only EAPOL traffic is allowed. After success, the switch opens the port and may apply a dynamic VLAN or ACL."
+    },
+    {
+      "task_number": 3,
+      "question_number": 9,
+      "type": "open",
+      "question": "Compare UTP, STP, and optical fiber in terms of immunity to interference, maximum reach, and typical LAN applications.",
+      "answer": "UTP is inexpensive and easy to terminate, but it is sensitive to electromagnetic interference and is typically limited to 100 meters. STP adds shielding and is used in electrically noisy environments, at a higher cost and with more demanding installation. Optical fiber is immune to electromagnetic interference and supports much longer distances and higher bandwidth, so it is commonly used for backbone links and connections between buildings."
+    },
+    {
+      "task_number": 3,
+      "question_number": 10,
+      "type": "open",
+      "question": "Explain the difference between WPA2-Personal and WPA2-Enterprise and why open Wi-Fi networks are risky. Provide basic WLAN security recommendations.",
+      "answer": "WPA2-Personal uses a shared pre-shared key for all users, while WPA2-Enterprise uses 802.1X with a RADIUS server to authenticate each user or device individually. Open Wi-Fi networks provide no encryption, so traffic can be eavesdropped and users can be redirected to rogue access points. Recommended practices include WPA3 or WPA2-Enterprise, a strong unique passphrase for personal networks, disabling WPS, separating guest traffic, updating firmware, and monitoring for unauthorized access points."
+    }
+  ]
+}

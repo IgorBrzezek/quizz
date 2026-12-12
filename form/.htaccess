@@ -1,0 +1,39 @@
+# ==============================================================================
+# form/.htaccess - konfiguracja i ochrona formularza ankiety
+# Wersja 0.0.9 | (c) Igor Brzeżek - NETStudio Sp. z o.o.
+# ==============================================================================
+
+# --- Nagłówki bezpieczeństwa ---
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "same-origin"
+</IfModule>
+
+# --- Wyłączenie listowania katalogów ---
+Options -Indexes +FollowSymLinks
+
+# --- Domyślna strona ankiety ---
+DirectoryIndex form.php index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^index(\.(php|html))?$ form.php [R=301,L]
+</IfModule>
+
+# ==============================================================================
+# Ochrona wyników ankiet, rejestru IP i wszelkich plików pomocniczych.
+# Publiczny pozostaje wyłącznie form.php.
+# ==============================================================================
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)^(?:form\.txt|form_ip_registry\.json|error_log|php_errorlog|\.ht.*|\.git.*|LICENSE.*|LICENCE.*|.*\.(?:json|txt|xml|lang|csv|ya?ml|stat|log|conf|config|ini|cfg|env|md|markdown|py|pyc|pyo|sh|bash|cgi|pl|sql|sqlite[0-9]?|db|gan|inc|bak|backup|old|orig|rej|save|swp|swo|tmp|temp|cache|pid|sock|tar|tgz|zip|7z|rar|gz|bz2|pdf|phtml|pht|phps|phar|php[0-9]|shtml|shtm|stm|lock|dist|example|sample|tmpl|tpl|neon)|.*summary.*\.(?:txt|csv|json)|.*\.summary|.*registry.*\.json|.*stats.*\.json|.*\.stats|.*\.env.*|.*~)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(?i)^(?:form\.txt|form_ip_registry\.json|error_log|php_errorlog|\.ht.*|\.git.*|LICENSE.*|LICENCE.*|.*\.(?:json|txt|xml|lang|csv|ya?ml|stat|log|conf|config|ini|cfg|env|md|markdown|py|pyc|pyo|sh|bash|cgi|pl|sql|sqlite[0-9]?|db|gan|inc|bak|backup|old|orig|rej|save|swp|swo|tmp|temp|cache|pid|sock|tar|tgz|zip|7z|rar|gz|bz2|pdf|phtml|pht|phps|phar|php[0-9]|shtml|shtm|stm|lock|dist|example|sample|tmpl|tpl|neon)|.*summary.*\.(?:txt|csv|json)|.*\.summary|.*registry.*\.json|.*stats.*\.json|.*\.stats|.*\.env.*|.*~)$">
+        Order deny,allow
+        Deny from all
+    </FilesMatch>
+</IfModule>

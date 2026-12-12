@@ -1,0 +1,13 @@
+# ==============================================================================
+# panel/modules/.htaccess - blokada bezpośredniego wywołania fragmentów PHP
+# Pliki w tym katalogu są wyłącznie dołączane po stronie serwera (require/include).
+# ==============================================================================
+Options -Indexes
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

@@ -1,0 +1,287 @@
+{
+  "short_name": "LAN_MULTI_EN",
+  "full_name": "LAN fundamentals - multiple-choice questions (example)",
+  "version": "1.0.0",
+  "date": "2026-12-11",
+  "level": "3.0",
+  "source": "examples",
+  "category": "multi",
+  "type": "multi",
+  "language": "EN",
+  "questions": [
+    {
+      "task_number": 1,
+      "question_number": 1,
+      "type": "multi",
+      "question": "Which network devices decide how to forward a frame based on the MAC address?",
+      "answers": [
+        "An Ethernet switch operating at the data link layer.",
+        "A network bridge connecting two LAN segments.",
+        "An IP router selecting a path based on a logical address.",
+        "A multiport hub repeating the electrical signal."
+      ],
+      "correct_answers": [
+        0,
+        1
+      ],
+      "correct_answer": [
+        0,
+        1
+      ],
+      "points": [
+        1,
+        1,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "task_number": 1,
+      "question_number": 2,
+      "type": "multi",
+      "question": "Which statements about VLANs are correct?",
+      "answers": [
+        "A VLAN logically creates a separate broadcast domain within the switch infrastructure.",
+        "Communication between different VLANs requires a Layer 3 device or interface.",
+        "A VLAN automatically encrypts all traffic sent between switches.",
+        "An access port assigns untagged frames to one specific VLAN."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        3
+      ],
+      "correct_answer": [
+        0,
+        1,
+        3
+      ],
+      "points": [
+        1,
+        1,
+        -3.0,
+        1
+      ]
+    },
+    {
+      "task_number": 1,
+      "question_number": 3,
+      "type": "multi",
+      "question": "Which statements about ARP in an IPv4 network are correct?",
+      "answers": [
+        "ARP maps an IPv4 address to the MAC address of the destination interface.",
+        "An ARP request is usually sent as a broadcast frame.",
+        "An ARP reply is usually sent directly to the sender of the request.",
+        "ARP replaces DHCP when assigning IP addresses."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    },
+    {
+      "task_number": 2,
+      "question_number": 4,
+      "type": "multi",
+      "question": "Which situations can lead to frame collisions in an Ethernet network?",
+      "answers": [
+        "Several stations operating in half-duplex through a hub in one collision domain.",
+        "A duplex mismatch at the two ends of a link.",
+        "A switch connected to a network card in full-duplex mode.",
+        "A switch with frame buffering and a separate collision domain on each port."
+      ],
+      "correct_answers": [
+        0,
+        1
+      ],
+      "correct_answer": [
+        0,
+        1
+      ],
+      "points": [
+        1,
+        1,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "task_number": 2,
+      "question_number": 5,
+      "type": "multi",
+      "question": "Which parameters can a DHCP server provide to a client in an IPv4 network?",
+      "answers": [
+        "An IP address together with the subnet mask.",
+        "The default gateway address.",
+        "The DNS server address.",
+        "The MAC address of the client network card."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    },
+    {
+      "task_number": 2,
+      "question_number": 6,
+      "type": "multi",
+      "question": "Which tasks are performed by STP in a classic switched network?",
+      "answers": [
+        "Detecting loops in the Layer 2 topology.",
+        "Electing the root bridge.",
+        "Blocking selected ports to break loops.",
+        "Routing IP packets between subnets."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    },
+    {
+      "task_number": 3,
+      "question_number": 7,
+      "type": "multi",
+      "question": "Which mechanisms improve LAN security?",
+      "answers": [
+        "Port access authentication with 802.1X.",
+        "Filtering rogue DHCP servers with DHCP snooping.",
+        "Protection against ARP spoofing with Dynamic ARP Inspection.",
+        "Replacing switches with hubs to simplify cabling."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    },
+    {
+      "task_number": 3,
+      "question_number": 8,
+      "type": "multi",
+      "question": "Which statements about IPv4 addressing and subnets are correct?",
+      "answers": [
+        "The subnet mask defines which address bits belong to the network part and which to the host part.",
+        "A subnet with a /24 mask provides 254 addresses that can be assigned to hosts.",
+        "The subnet broadcast address cannot be assigned to a regular host.",
+        "Two hosts in different subnets communicate directly without a router."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    },
+    {
+      "task_number": 3,
+      "question_number": 9,
+      "type": "multi",
+      "question": "Which solutions are typical for copper twisted-pair cabling in a LAN?",
+      "answers": [
+        "A Category 5e cable terminated with an RJ-45 connector.",
+        "A Category 6a cable terminated with an RJ-45 connector.",
+        "A single-mode fiber terminated with an LC connector.",
+        "A coaxial cable terminated with a BNC connector."
+      ],
+      "correct_answers": [
+        0,
+        1
+      ],
+      "correct_answer": [
+        0,
+        1
+      ],
+      "points": [
+        1,
+        1,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "task_number": 3,
+      "question_number": 10,
+      "type": "multi",
+      "question": "Which statements about WLANs are correct?",
+      "answers": [
+        "WPA2 and WPA3 provide encryption of the radio transmission.",
+        "Access to the medium in a Wi-Fi network is controlled by CSMA/CA.",
+        "The SSID identifies a wireless network.",
+        "Wi-Fi networks use CSMA/CD, the same mechanism as classic Ethernet."
+      ],
+      "correct_answers": [
+        0,
+        1,
+        2
+      ],
+      "correct_answer": [
+        0,
+        1,
+        2
+      ],
+      "points": [
+        1,
+        1,
+        1,
+        -3.0
+      ]
+    }
+  ]
+}

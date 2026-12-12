@@ -1,0 +1,21 @@
+# ==============================================================================
+# config_files/.htaccess - bezwzględna blokada dostępu do katalogu konfiguracji
+# Wersja 0.0.9 | (c) Igor Brzeżek - NETStudio Sp. z o.o.
+#
+# Konfiguracje quizów (mogą zawierać hasła dostępu) nie są dostępne przez
+# przeglądarkę. Odczyt odbywa się wyłącznie po stronie serwera (PHP).
+# ==============================================================================
+
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+</IfModule>
+
+Options -Indexes
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

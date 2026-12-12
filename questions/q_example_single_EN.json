@@ -1,0 +1,143 @@
+{
+  "short_name": "LAN_SINGLE_EN",
+  "full_name": "LAN fundamentals - single-choice questions (example)",
+  "version": "1.0.0",
+  "date": "2026-12-11",
+  "level": "3.0",
+  "source": "examples",
+  "category": "single",
+  "type": "single",
+  "language": "EN",
+  "questions": [
+    {
+      "task_number": 1,
+      "question_number": 1,
+      "type": "single",
+      "question": "On which address does an Ethernet switch base its decision about the outgoing port for a frame?",
+      "answers": [
+        "The destination MAC address.",
+        "The destination IP address.",
+        "The source TCP port number.",
+        "The TTL field value."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 1,
+      "question_number": 2,
+      "type": "single",
+      "question": "What is the main purpose of configuring a default gateway on a workstation?",
+      "answers": [
+        "To identify the router through which the workstation sends traffic outside its subnet.",
+        "To identify the DHCP server that assigns IP addresses.",
+        "To identify the DNS server that resolves domain names.",
+        "To identify the switch that handles VLANs."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 1,
+      "question_number": 3,
+      "type": "single",
+      "question": "Which MAC address is the Ethernet broadcast address?",
+      "answers": [
+        "FF:FF:FF:FF:FF:FF.",
+        "00:00:00:00:00:00.",
+        "01:00:5E:00:00:01.",
+        "FE:80:00:00:00:00:00:01."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 2,
+      "question_number": 4,
+      "type": "single",
+      "question": "What is DHCP used for in a LAN?",
+      "answers": [
+        "To automatically assign IP addresses and configuration parameters.",
+        "To translate domain names into IP addresses.",
+        "To determine routes between IP networks.",
+        "To encrypt traffic in a wireless network."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 2,
+      "question_number": 5,
+      "type": "single",
+      "question": "Which device is required to forward an IP packet between two different subnets?",
+      "answers": [
+        "A router.",
+        "A hub.",
+        "An unmanaged switch.",
+        "A signal repeater."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 2,
+      "question_number": 6,
+      "type": "single",
+      "question": "What is the first message exchanged by a client with a DHCP server in the DORA process?",
+      "answers": [
+        "DHCP Discover.",
+        "DHCP Offer.",
+        "DHCP Request.",
+        "DHCP Acknowledgment."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 3,
+      "question_number": 7,
+      "type": "single",
+      "question": "What does an 802.1Q tag add to an Ethernet frame?",
+      "answers": [
+        "A field containing the VLAN identifier.",
+        "Encryption of the entire frame.",
+        "An additional source IP address.",
+        "A new switch MAC address."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 3,
+      "question_number": 8,
+      "type": "single",
+      "question": "What is ARP used for?",
+      "answers": [
+        "To map an IPv4 address to a MAC address.",
+        "To map a MAC address to an IPv4 address.",
+        "To automatically assign IP addresses.",
+        "To select a packet route between networks."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 3,
+      "question_number": 9,
+      "type": "single",
+      "question": "Which type of cabling is least susceptible to electromagnetic interference?",
+      "answers": [
+        "Optical fiber.",
+        "UTP cable.",
+        "STP cable.",
+        "Coaxial cable."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 3,
+      "question_number": 10,
+      "type": "single",
+      "question": "What is the role of the root bridge in STP?",
+      "answers": [
+        "It is the reference point for calculating the spanning-tree topology.",
+        "It assigns IP addresses to all switches in the network.",
+        "It acts as a DHCP server for VLANs.",
+        "It encrypts traffic sent between switches."
+      ],
+      "correct_answer": 0
+    }
+  ]
+}

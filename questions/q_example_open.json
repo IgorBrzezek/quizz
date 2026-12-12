@@ -1,0 +1,83 @@
+{
+  "short_name": "LAN_OPEN",
+  "full_name": "Sieci LAN - pytania otwarte (przykład)",
+  "version": "1.0.0",
+  "date": "2026-12-11",
+  "level": "3.0",
+  "source": "examples",
+  "category": "open",
+  "type": "open",
+  "language": "PL",
+  "questions": [
+    {
+      "task_number": 1,
+      "question_number": 1,
+      "type": "open",
+      "question": "Wyjaśnij różnicę między domeną kolizyjną a domeną rozgłoszeniową oraz opisz, jak przełącznik i sieci VLAN wpływają na te domeny.",
+      "answer": "Domena kolizyjna to obszar, w którym ramki mogą kolidować przy współdzielonym medium. Przełącznik pracujący w pełnym dupleksie tworzy odrębną domenę kolizyjną na każdym porcie, dzięki czemu w nowoczesnym Ethernetcie przełączanym kolizje praktycznie nie występują. Domena rozgłoszeniowa obejmuje urządzenia, które odbierają ramki broadcast. Przełącznik domyślnie utrzymuje jedną domenę rozgłoszeniową, a sieci VLAN dzielą infrastrukturę na odrębne logiczne domeny rozgłoszeniowe. Ruch między VLAN-ami musi być routowany w warstwie trzeciej."
+    },
+    {
+      "task_number": 1,
+      "question_number": 2,
+      "type": "open",
+      "question": "Opisz, w jaki sposób przełącznik Ethernetowy uczy się adresów MAC i podejmuje decyzję o przekazaniu ramki.",
+      "answer": "Przełącznik uczy się adresu MAC nadawcy każdej ramki i zapisuje go w tablicy adresów MAC wraz z portem wejścia oraz czasem ważności. Dla znanego adresu unicast docelowego ramka jest przekazywana tylko do zapisanego portu. Dla adresu nieznanego, rozgłoszeniowego lub grupowego ramka jest rozsyłana do wszystkich portów w tej samej sieci VLAN poza portem wejścia. Proces starzenia usuwa nieaktualne wpisy, dzięki czemu tablica dostosowuje się do zmian topologii."
+    },
+    {
+      "task_number": 1,
+      "question_number": 3,
+      "type": "open",
+      "question": "Wyjaśnij proces DORA w protokole DHCP oraz znaczenie mechanizmu DHCP snooping w sieci LAN.",
+      "answer": "W procesie DORA klient wysyła rozgłoszeniowo komunikat Discover, serwer odpowiada komunikatem Offer, klient wysyła Request dla wybranej oferty, a serwer potwierdza konfigurację komunikatem Acknowledgment. DHCP snooping traktuje porty klienckie jako niezaufane, a porty prowadzące do legalnych serwerów DHCP lub uplinków jako zaufane. Mechanizm kontroluje komunikaty DHCP, blokuje oferty fałszywych serwerów na portach niezaufanych i buduje tablicę powiązań adresu MAC, adresu IP, sieci VLAN oraz portu, wykorzystywaną przez inne funkcje bezpieczeństwa, takie jak Dynamic ARP Inspection."
+    },
+    {
+      "task_number": 2,
+      "question_number": 4,
+      "type": "open",
+      "question": "Wyjaśnij działanie protokołu ARP oraz zagrożenie związane z ARP spoofing. W jaki sposób Dynamic ARP Inspection ogranicza to zagrożenie?",
+      "answer": "ARP służy do odwzorowania adresu IPv4 na adres MAC. Nadawca wysyła rozgłoszeniowe zapytanie ARP, a właściciel adresu docelowego odpowiada, podając swój adres MAC. W ataku ARP spoofing intruz wysyła sfałszowane odpowiedzi ARP, przypisując swój adres MAC do adresu IP legalnego hosta lub bramy, co może przekierować lub przechwycić ruch. Dynamic ARP Inspection sprawdza pakiety ARP na portach niezaufanych względem tablicy powiązań DHCP snooping i odrzuca pakiety, których odwzorowanie MAC i IP jest niespójne."
+    },
+    {
+      "task_number": 2,
+      "question_number": 5,
+      "type": "open",
+      "question": "Wyjaśnij pojęcie sieci VLAN oraz różnicę między portem dostępowym a portem trunk. Jak realizowane jest routowanie między VLAN-ami?",
+      "answer": "VLAN to logiczny segment warstwy drugiej, który grupuje porty lub urządzenia w odrębną domenę rozgłoszeniową niezależnie od położenia fizycznego. Port dostępowy obsługuje ruch jednej sieci VLAN i zwykle wysyła do urządzenia końcowego ramki niezaflagowane. Port trunk przenosi wiele sieci VLAN i oznacza ramki znacznikami 802.1Q. Routowanie między VLAN-ami realizuje urządzenie warstwy trzeciej, na przykład router z podinterfejsami albo przełącznik warstwy trzeciej z interfejsami SVI."
+    },
+    {
+      "task_number": 2,
+      "question_number": 6,
+      "type": "open",
+      "question": "Opisz cel protokołu STP, sposób wyboru mostu głównego i rolę stanów portów w eliminowaniu pętli.",
+      "answer": "STP zapobiega pętlom warstwy drugiej, które powodowałyby burze rozgłoszeniowe i niestabilność tablicy adresów MAC. Przełączniki wybierają most główny na podstawie najniższego identyfikatora bridge ID, składającego się z priorytetu i adresu MAC. Każdy przełącznik niebędący mostem głównym wybiera port główny, a każdy segment wybiera port wyznaczony. Zbędne porty są blokowane, a aktywne przechodzą przez stany listening, learning i forwarding, dzięki czemu topologia pozostaje pozbawiona pętli."
+    },
+    {
+      "task_number": 3,
+      "question_number": 7,
+      "type": "open",
+      "question": "Wyjaśnij, czym są adres sieci i adres rozgłoszeniowy podsieci. Dlaczego hosty z różnych podsieci potrzebują routera do komunikacji?",
+      "answer": "Adres sieci ma wszystkie bity części hosta ustawione na zero i identyfikuje samą podsieć. Adres rozgłoszeniowy ma wszystkie bity części hosta ustawione na jeden i służy do dotarcia do wszystkich hostów w podsieci; nie może być przypisany do zwykłego hosta. Host porównuje adres docelowy z własną maską podsieci. Jeśli adres docelowy znajduje się poza podsiecią lokalną, host wysyła pakiet do bramy domyślnej, a router przekazuje go między podsieciami."
+    },
+    {
+      "task_number": 3,
+      "question_number": 8,
+      "type": "open",
+      "question": "Opisz działanie uwierzytelniania 802.1X na porcie przełącznika i wskaż role supplicant, authenticator i authentication server.",
+      "answer": "802.1X zapewnia kontrolę dostępu do sieci na poziomie portu. Supplicant to urządzenie klienckie ubiegające się o dostęp, authenticator to port przełącznika kontrolujący dostęp, a authentication server to zwykle serwer RADIUS weryfikujący poświadczenia. Do momentu udanej autoryzacji port pozostaje niezautoryzowany i przepuszcza wyłącznie ruch EAPOL. Po sukcesie przełącznik otwiera port i może zastosować dynamiczną sieć VLAN lub listę kontroli dostępu."
+    },
+    {
+      "task_number": 3,
+      "question_number": 9,
+      "type": "open",
+      "question": "Porównaj kabel UTP, STP i światłowód pod kątem odporności na zakłócenia, maksymalnego zasięgu i typowego zastosowania w sieci LAN.",
+      "answer": "UTP jest tani i łatwy w montażu, ale jest wrażliwy na zakłócenia elektromagnetyczne i zwykle ograniczony do 100 metrów. STP ma dodatkowy ekran i znajduje zastosowanie w środowiskach o dużych zakłóceniach, przy wyższym koszcie i bardziej wymagającym montażu. Światłowód jest odporny na zakłócenia elektromagnetyczne i pozwala osiągać znacznie większe odległości oraz przepływności, dlatego często stosuje się go w szkieletach sieci i połączeniach między budynkami."
+    },
+    {
+      "task_number": 3,
+      "question_number": 10,
+      "type": "open",
+      "question": "Wyjaśnij różnicę między WPA2-Personal a WPA2-Enterprise oraz dlaczego otwarte sieci Wi-Fi są ryzykowne. Podaj podstawowe zalecenia bezpieczeństwa dla WLAN.",
+      "answer": "WPA2-Personal wykorzystuje wspólny klucz pre-shared key dla wszystkich użytkowników, natomiast WPA2-Enterprise stosuje 802.1X z serwerem RADIUS do indywidualnego uwierzytelniania użytkowników lub urządzeń. Otwarte sieci Wi-Fi nie zapewniają szyfrowania, więc ruch może być podsłuchiwany, a użytkownicy mogą zostać przekierowani do fałszywych punktów dostępowych. Zalecane praktyki obejmują stosowanie WPA3 lub WPA2-Enterprise, silne i unikalne hasło w sieciach osobistych, wyłączenie WPS, wydzielenie sieci gościnnej, aktualizację oprogramowania oraz monitorowanie nieautoryzowanych punktów dostępowych."
+    }
+  ]
+}

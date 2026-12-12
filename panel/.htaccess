@@ -1,0 +1,53 @@
+# ==============================================================================
+# panel/.htaccess - ochrona panelu prowadzącego (konfigurator, edytor, statystyki)
+# Wersja 0.0.9 | (c) Igor Brzeżek - NETStudio Sp. z o.o.
+#
+# Dostęp do stron panelu (.php) jest kontrolowany po stronie PHP przez sesję
+# administratora (panel/auth.php). Pliki bibliotek są dodatkowo zablokowane
+# tutaj. Zasoby panel/css/ i panel/js/ mają własne, zawężone reguły.
+# ==============================================================================
+
+# --- Nagłówki bezpieczeństwa ---
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "same-origin"
+</IfModule>
+
+# --- Wyłączenie listowania katalogów ---
+Options -Indexes +FollowSymLinks
+
+# --- Domyślna strona panelu ---
+DirectoryIndex index.php configurator.php
+
+# --- Przekierowania starych adresów ---
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^index(\.(php|html))?$ configurator.php [R=301,L]
+    RewriteRule ^config(\.(php|html))?$ configurator.php [R=301,L]
+    RewriteRule ^configurator\.html$ configurator.php [R=301,L]
+    RewriteRule ^stats\.html$ stats.php [R=301,L]
+    RewriteRule ^edit\.html$ edit.php [R=301,L]
+    RewriteRule ^convert\.html$ convert.php [R=301,L]
+
+    # Hard block on internal panel directories
+    RewriteRule ^modules(/.*)?$ - [F,L]
+    RewriteRule ^fonts(/.*)?$ - [F,L]
+</IfModule>
+
+# ==============================================================================
+# Blokada bibliotek PHP (dołączane serwerowo) oraz plików danych/konfiguracji.
+# UWAGA: celowo NIE blokujemy *.js ani *.css - są potrzebne w panel/js i panel/css.
+# ==============================================================================
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)^(?:additional_questions_lib\.php|auth\.php|admin_config\.php|quiz_engine\.php|pdf_fallback\.php|error_log|php_errorlog|\.ht.*|\.git.*|LICENSE.*|LICENCE.*|.*\.(?:json|txt|xml|lang|csv|ya?ml|stat|log|conf|config|ini|cfg|env|md|markdown|py|pyc|pyo|sh|bash|cgi|pl|sql|sqlite[0-9]?|db|gan|inc|bak|backup|old|orig|rej|save|swp|swo|tmp|temp|cache|pid|sock|tar|tgz|zip|7z|rar|gz|bz2|pdf|phtml|pht|phps|phar|php[0-9]|shtml|shtm|stm|lock|dist|example|sample|tmpl|tpl|neon)|.*summary.*\.(?:txt|csv|json)|.*\.summary|.*registry.*\.json|.*stats.*\.json|.*\.stats|.*\.env.*|.*~)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(?i)^(?:additional_questions_lib\.php|auth\.php|admin_config\.php|quiz_engine\.php|pdf_fallback\.php|error_log|php_errorlog|\.ht.*|\.git.*|LICENSE.*|LICENCE.*|.*\.(?:json|txt|xml|lang|csv|ya?ml|stat|log|conf|config|ini|cfg|env|md|markdown|py|pyc|pyo|sh|bash|cgi|pl|sql|sqlite[0-9]?|db|gan|inc|bak|backup|old|orig|rej|save|swp|swo|tmp|temp|cache|pid|sock|tar|tgz|zip|7z|rar|gz|bz2|pdf|phtml|pht|phps|phar|php[0-9]|shtml|shtm|stm|lock|dist|example|sample|tmpl|tpl|neon)|.*summary.*\.(?:txt|csv|json)|.*\.summary|.*registry.*\.json|.*stats.*\.json|.*\.stats|.*\.env.*|.*~)$">
+        Order deny,allow
+        Deny from all
+    </FilesMatch>
+</IfModule>

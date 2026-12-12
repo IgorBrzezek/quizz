@@ -1,0 +1,43 @@
+# ==============================================================================
+# qlist/.htaccess - ochrona modułu Question List (przeglądarka pytań)
+# Wersja 0.0.9 | (c) Igor Brzeżek - NETStudio Sp. z o.o.
+#
+# Dostęp do stron (.php) jest kontrolowany po stronie PHP przez sesję
+# administratora (panel/auth.php).
+# ==============================================================================
+
+# --- Nagłówki bezpieczeństwa ---
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "same-origin"
+</IfModule>
+
+# --- Wyłączenie listowania katalogów ---
+Options -Indexes +FollowSymLinks
+
+# --- Domyślna strona modułu ---
+DirectoryIndex index.php qlist.php
+
+# --- Przekierowania starych adresów ---
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^index(\.(php|html))?$ qlist.php [R=301,L]
+    RewriteRule ^qlist\.html$ qlist.php [R=301,L]
+</IfModule>
+
+# ==============================================================================
+# Blokada plików danych, konfiguracji i wszelkich materiałów źródłowych.
+# ==============================================================================
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)^(?:error_log|php_errorlog|\.ht.*|\.git.*|LICENSE.*|LICENCE.*|.*\.(?:json|txt|xml|lang|csv|ya?ml|stat|log|conf|config|ini|cfg|env|md|markdown|py|pyc|pyo|sh|bash|cgi|pl|sql|sqlite[0-9]?|db|gan|inc|bak|backup|old|orig|rej|save|swp|swo|tmp|temp|cache|pid|sock|tar|tgz|zip|7z|rar|gz|bz2|pdf|phtml|pht|phps|phar|php[0-9]|shtml|shtm|stm|lock|dist|example|sample|tmpl|tpl|neon)|.*summary.*\.(?:txt|csv|json)|.*\.summary|.*registry.*\.json|.*stats.*\.json|.*\.stats|.*\.env.*|.*~)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(?i)^(?:error_log|php_errorlog|\.ht.*|\.git.*|LICENSE.*|LICENCE.*|.*\.(?:json|txt|xml|lang|csv|ya?ml|stat|log|conf|config|ini|cfg|env|md|markdown|py|pyc|pyo|sh|bash|cgi|pl|sql|sqlite[0-9]?|db|gan|inc|bak|backup|old|orig|rej|save|swp|swo|tmp|temp|cache|pid|sock|tar|tgz|zip|7z|rar|gz|bz2|pdf|phtml|pht|phps|phar|php[0-9]|shtml|shtm|stm|lock|dist|example|sample|tmpl|tpl|neon)|.*summary.*\.(?:txt|csv|json)|.*\.summary|.*registry.*\.json|.*stats.*\.json|.*\.stats|.*\.env.*|.*~)$">
+        Order deny,allow
+        Deny from all
+    </FilesMatch>
+</IfModule>

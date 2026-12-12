@@ -1,0 +1,143 @@
+{
+  "short_name": "LAN_SINGLE",
+  "full_name": "Sieci LAN - pytania jednokrotnego wyboru (przykład)",
+  "version": "1.0.0",
+  "date": "2026-12-11",
+  "level": "3.0",
+  "source": "examples",
+  "category": "single",
+  "type": "single",
+  "language": "PL",
+  "questions": [
+    {
+      "task_number": 1,
+      "question_number": 1,
+      "type": "single",
+      "question": "Na podstawie jakiego adresu przełącznik Ethernetowy podejmuje decyzję o porcie wyjściowym dla ramki?",
+      "answers": [
+        "Docelowego adresu MAC.",
+        "Docelowego adresu IP.",
+        "Numeru portu źródłowego TCP.",
+        "Wartości pola TTL."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 1,
+      "question_number": 2,
+      "type": "single",
+      "question": "Jaki jest główny cel konfiguracji bramy domyślnej na stacji roboczej?",
+      "answers": [
+        "Wskazanie routera, przez który stacja wysyła ruch do sieci spoza swojej podsieci.",
+        "Wskazanie serwera DHCP, który przydziela adresy IP.",
+        "Wskazanie serwera DNS, który rozwiązuje nazwy domenowe.",
+        "Wskazanie przełącznika, który obsługuje sieci VLAN."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 1,
+      "question_number": 3,
+      "type": "single",
+      "question": "Który adres MAC jest adresem rozgłoszeniowym w sieci Ethernet?",
+      "answers": [
+        "FF:FF:FF:FF:FF:FF.",
+        "00:00:00:00:00:00.",
+        "01:00:5E:00:00:01.",
+        "FE:80:00:00:00:00:00:01."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 2,
+      "question_number": 4,
+      "type": "single",
+      "question": "Do czego służy protokół DHCP w sieci LAN?",
+      "answers": [
+        "Do automatycznego przydzielania adresów IP i parametrów konfiguracyjnych.",
+        "Do tłumaczenia nazw domenowych na adresy IP.",
+        "Do wyznaczania tras między sieciami IP.",
+        "Do szyfrowania ruchu w sieci bezprzewodowej."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 2,
+      "question_number": 5,
+      "type": "single",
+      "question": "Które urządzenie jest potrzebne do przesłania pakietu IP między dwiema różnymi podsieciami?",
+      "answers": [
+        "Router.",
+        "Koncentrator.",
+        "Przełącznik niezarządzany.",
+        "Wzmacniacz sygnału."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 2,
+      "question_number": 6,
+      "type": "single",
+      "question": "Jaka jest pierwsza wiadomość wymieniana przez klienta z serwerem DHCP w procesie DORA?",
+      "answers": [
+        "DHCP Discover.",
+        "DHCP Offer.",
+        "DHCP Request.",
+        "DHCP Acknowledgment."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 3,
+      "question_number": 7,
+      "type": "single",
+      "question": "Co dodaje znacznik 802.1Q do ramki Ethernet?",
+      "answers": [
+        "Pole z identyfikatorem sieci VLAN.",
+        "Szyfrowanie całej ramki.",
+        "Dodatkowy adres IP nadawcy.",
+        "Nowy adres MAC przełącznika."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 3,
+      "question_number": 8,
+      "type": "single",
+      "question": "Do czego służy protokół ARP?",
+      "answers": [
+        "Do odwzorowania adresu IPv4 na adres MAC.",
+        "Do odwzorowania adresu MAC na adres IPv4.",
+        "Do automatycznego przydzielania adresów IP.",
+        "Do wyboru trasy pakietu między sieciami."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 3,
+      "question_number": 9,
+      "type": "single",
+      "question": "Który rodzaj okablowania jest najmniej podatny na zakłócenia elektromagnetyczne?",
+      "answers": [
+        "Światłowód.",
+        "Kabel UTP.",
+        "Kabel STP.",
+        "Kabel koncentryczny."
+      ],
+      "correct_answer": 0
+    },
+    {
+      "task_number": 3,
+      "question_number": 10,
+      "type": "single",
+      "question": "Jaką rolę pełni most główny, czyli root bridge, w protokole STP?",
+      "answers": [
+        "Jest punktem odniesienia dla obliczania topologii drzewa rozpinającego.",
+        "Przydziela adresy IP wszystkim przełącznikom w sieci.",
+        "Pełni funkcję serwera DHCP dla sieci VLAN.",
+        "Szyfruje ruch przesyłany między przełącznikami."
+      ],
+      "correct_answer": 0
+    }
+  ]
+}

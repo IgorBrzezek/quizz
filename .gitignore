@@ -1,0 +1,159 @@
+# ==============================================================================
+# Quizz - files that must not be published to GitHub
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Credentials, secrets and local environment
+# ------------------------------------------------------------------------------
+config_files/admin_credentials.json
+config_files/*credentials*.json
+panel/admin_config.php
+/admin_config.php
+config_files/*secret*.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.htpasswd
+*.htpasswd
+
+# ------------------------------------------------------------------------------
+# Quiz configuration and runtime state
+#
+# The .conf files contain quiz access passwords, student groups and
+# deployment-specific settings. Keep only sanitized *.example.conf or
+# *.sample.conf templates in the repository; every real configuration stays local.
+# ------------------------------------------------------------------------------
+config_files/*.conf
+!config_files/*.example.conf
+!config_files/*.sample.conf
+/*.conf
+/*.ini
+config_files/active_config.json
+config_files/maintenance.json
+/active_config.json
+/maintenance.json
+
+# ------------------------------------------------------------------------------
+# Runtime data: attempts, statistics, registries, sessions and throttling
+# ------------------------------------------------------------------------------
+stat/*
+!stat/.htaccess
+*.stat
+attempt_*.json
+active_sessions.json
+login_throttle.json
+*ip_registry*.json
+quizz_registry*.json
+quizz_stats*.json
+stats_*.json
+quizz_summary*.txt
+form/form.txt
+form/form_ip_registry.json
+
+# ------------------------------------------------------------------------------
+# Generated student papers and archives (keep protection and CLI test suite)
+# ------------------------------------------------------------------------------
+tests/*
+!tests/.htaccess
+!tests/test_config_save.php
+
+# ------------------------------------------------------------------------------
+# Question banks, caches and manifests (keep only .htaccess and example JSONs)
+# ------------------------------------------------------------------------------
+questions/*
+!questions/.htaccess
+!questions/q_example_*.json
+questions_manifest.json
+panel/questions_manifest.json
+
+# ------------------------------------------------------------------------------
+# Python caches and virtual environments
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.phpunit.result.cache
+.phpunit.cache/
+.php-cs-fixer.cache
+.phpstan/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+.python-version
+
+# ------------------------------------------------------------------------------
+# Editors and operating-system files
+# ------------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# ------------------------------------------------------------------------------
+# Temporary files, logs and local backups
+# ------------------------------------------------------------------------------
+scratch/
+tmp/
+temp/
+cache/
+.cache/
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
+*.log
+logs/
+error_log
+*.pid
+*.sock
+
+# ------------------------------------------------------------------------------
+# Local archives and databases
+# ------------------------------------------------------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+*.sqlite
+*.sqlite3
+*.db
+
+# ------------------------------------------------------------------------------
+# Third-party dependencies (if added later)
+# ------------------------------------------------------------------------------
+vendor/
+node_modules/
+
+# ------------------------------------------------------------------------------
+# Legacy Windows placeholder files
+# ------------------------------------------------------------------------------
+nul
+null
+.nul
+.null
+
+# ------------------------------------------------------------------------------
+# Private task specifications and local scratch copies in the working directory
+# ------------------------------------------------------------------------------
+/p.md
+/bez.md
+p_*.md
+/x/

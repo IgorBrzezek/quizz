@@ -1,0 +1,80 @@
+# ==============================================================================
+# .htaccess - main security configuration for the quiz site (document root)
+# Version 0.0.9 | (c) Igor Brzezek - NETStudio Sp. z o.o.
+#
+# Hosting-safe variant. It uses only the directives that worked on the
+# production server in version 0.0.7:
+#  - no <Limit> / <LimitExcept> blocks,
+#  - only the Options set that the hosting already allowed,
+#  - no RewriteBase and no RedirectMatch.
+# ==============================================================================
+
+# --- Security headers ---
+<IfModule mod_headers.c>
+    Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "same-origin"
+</IfModule>
+
+# --- Directory listing and symlinks ---
+Options -Indexes +FollowSymLinks
+
+# --- Default document ---
+DirectoryIndex index.php quizz.php
+
+# --- Public access to the quiz frontend ---
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+</IfModule>
+
+# --- URL rewriting ---
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Root -> quiz
+    RewriteRule ^$ quizz.php [L]
+
+    # Old / alternative quiz addresses
+    RewriteRule ^quiz(\.(php|html))?$ quizz.php [R=301,L]
+    RewriteRule ^quizz\.html$ quizz.php [R=301,L]
+    RewriteRule ^index\.html$ quizz.php [R=301,L]
+
+    # Old panel addresses -> panel/
+    RewriteRule ^config(\.(php|html))?$ panel/configurator.php [R=301,L]
+    RewriteRule ^configurator(\.(php|html))?$ panel/configurator.php [R=301,L]
+    RewriteRule ^stats(\.(php|html))?$ panel/stats.php [R=301,L]
+    RewriteRule ^edit(\.(php|html))?$ panel/edit.php [R=301,L]
+    RewriteRule ^convert(\.(php|html))?$ panel/convert.php [R=301,L]
+
+    # Survey form
+    RewriteRule ^form(\.php)?$ form/ [R=301,L]
+
+    # Hard block on data and system directories
+    RewriteRule ^config_files(/.*)?$ - [F,L]
+    RewriteRule ^stat(/.*)?$ - [F,L]
+    RewriteRule ^questions(/.*)?$ - [F,L]
+    RewriteRule ^tests(/.*)?$ - [F,L]
+    RewriteRule ^__pycache__(/.*)?$ - [F,L]
+</IfModule>
+
+# ==============================================================================
+# Block sensitive and helper files from direct download.
+# Students may only request: quizz.php, index.php, save_summary.php,
+# UnderConstruction.png, panel/login.php and panel/css or panel/js assets.
+# ==============================================================================
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)^(?:i18n\.php|version\.php|auth\.php|admin_config\.php|quiz_engine\.php|additional_questions_lib\.php|error_log|php_errorlog|\.ht.*|\.git.*|LICENSE.*|LICENCE.*|.*\.(?:json|txt|xml|lang|csv|ya?ml|stat|log|conf|config|ini|cfg|env|md|markdown|py|pyc|pyo|sh|bash|cgi|pl|sql|sqlite[0-9]?|db|gan|inc|bak|backup|old|orig|rej|save|swp|swo|tmp|temp|cache|pid|sock|tar|tgz|zip|7z|rar|gz|bz2|pdf|phtml|pht|phps|phar|php[0-9]|shtml|shtm|stm|lock|dist|example|sample|tmpl|tpl|neon)|.*summary.*\.(?:txt|csv|json)|.*\.summary|.*registry.*\.json|.*stats.*\.json|.*\.stats|.*\.env.*|.*~)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(?i)^(?:i18n\.php|version\.php|auth\.php|admin_config\.php|quiz_engine\.php|additional_questions_lib\.php|error_log|php_errorlog|\.ht.*|\.git.*|LICENSE.*|LICENCE.*|.*\.(?:json|txt|xml|lang|csv|ya?ml|stat|log|conf|config|ini|cfg|env|md|markdown|py|pyc|pyo|sh|bash|cgi|pl|sql|sqlite[0-9]?|db|gan|inc|bak|backup|old|orig|rej|save|swp|swo|tmp|temp|cache|pid|sock|tar|tgz|zip|7z|rar|gz|bz2|pdf|phtml|pht|phps|phar|php[0-9]|shtml|shtm|stm|lock|dist|example|sample|tmpl|tpl|neon)|.*summary.*\.(?:txt|csv|json)|.*\.summary|.*registry.*\.json|.*stats.*\.json|.*\.stats|.*\.env.*|.*~)$">
+        Order deny,allow
+        Deny from all
+    </FilesMatch>
+</IfModule>

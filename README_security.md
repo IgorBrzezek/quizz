@@ -18,6 +18,80 @@ Admin modules (`panel/configurator.php`, `panel/edit.php`, `panel/stats.php`, `p
 
 ---
 
+## Generating Password Hashes from the Command Line (Bash)
+
+In `panel/auth.php`, `quiz_admin_credentials_path()` reads and writes the active credential store at `config_files/admin_credentials.json`. Passwords are verified using PHP's `password_verify()` (`quiz_admin_login()` in `panel/auth.php` and `panel/user_admin.php`), and `quiz_admin_password_hash()` generates hashes using `PASSWORD_ARGON2ID` (`memory_cost = 65536`, `time_cost = 4`, `threads = 2`) when supported by PHP, falling back to `PASSWORD_BCRYPT` (`cost = 12`).
+
+Run the commands below from the repository root directory. Reading the password via `read -rs` and passing it over `STDIN` avoids exposing the plaintext secret in shell history or process arguments (`ps`).
+
+### Option 1: PHP CLI (Recommended)
+
+Use the application's own `quiz_admin_password_hash()` helper so the output matches what the admin panel generates:
+
+```bash
+IFS= read -rs -p "New password: " PASS && echo
+printf '%s' "$PASS" | php -r 'require "panel/auth.php"; echo quiz_admin_password_hash(stream_get_contents(STDIN)) . PHP_EOL;'
+unset PASS
+```
+
+If you want to select a specific algorithm explicitly:
+
+- **Argon2id** (requires PHP compiled with Argon2 support, using the same parameters as `panel/auth.php`):
+
+  ```bash
+  IFS= read -rs -p "New password: " PASS && echo
+  printf '%s' "$PASS" | php -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_ARGON2ID, ["memory_cost" => 65536, "time_cost" => 4, "threads" => 2]) . PHP_EOL;'
+  unset PASS
+  ```
+
+- **Bcrypt (`cost = 12`)** (portable across all PHP builds supporting `password_verify()`):
+
+  ```bash
+  IFS= read -rs -p "New password: " PASS && echo
+  printf '%s' "$PASS" | php -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_BCRYPT, ["cost" => 12]) . PHP_EOL;'
+  unset PASS
+  ```
+
+### Option 2: `htpasswd` (Without PHP)
+
+If PHP CLI is not available locally, `htpasswd` (from `apache2-utils`) can generate a `$2y$12$...` bcrypt hash compatible with PHP's `password_verify()`:
+
+```bash
+htpasswd -nBC 12 "" | tr -d ':\n' && echo
+```
+
+Or in single-prompt `STDIN` mode (`-i`):
+
+```bash
+IFS= read -rs -p "New password: " PASS && echo
+printf '%s\n' "$PASS" | htpasswd -niBC 12 "" | tr -d ':\n' && echo
+unset PASS
+```
+
+### Option 3: Generate or Update `config_files/admin_credentials.json` Directly
+
+Instead of pasting the hash manually, you can call `quiz_admin_credentials_write()` from `panel/auth.php`. It writes `config_files/admin_credentials.json` atomically with `schema` (`2`), `password_algo`, `updated_at`, a fresh random `version` (which invalidates existing admin sessions), and `0640` permissions:
+
+```bash
+IFS= read -rs -p "New password: " PASS && echo
+printf '%s' "$PASS" | php -r '
+  require "panel/auth.php";
+  $username = "admin";
+  $hash = quiz_admin_password_hash(stream_get_contents(STDIN));
+  echo quiz_admin_credentials_write($username, $hash) ? "Saved.\n" : "Write failed.\n";
+'
+unset PASS
+```
+
+### Notes When Editing `config_files/admin_credentials.json` Manually
+
+- **Required fields**: `quiz_admin_credentials()` requires `username`, `password_hash`, and `version` to all be non-empty; otherwise the store is treated as invalid and logins are rejected.
+- **Session invalidation & metadata**: Change `version` (for example, to a new random hex string) to log out any active admin sessions. Update `password_algo` (`"argon2id"` or `"bcrypt"`) to stay consistent with the hash prefix, and optionally update `updated_at` (Unix timestamp).
+- **Password policy**: `quiz_admin_login()` checks `password_verify()` directly, whereas changing passwords in the web UI (`panel/user_admin.php`) enforces `quiz_admin_validate_password()` (12–200 characters, not containing the username, and not a common/repeated pattern). Choose a password of at least 12 characters to stay compliant with the built-in policy.
+- **File permissions**: Because `quiz_admin_credentials_write()` sets mode `0640`, ensure the file's owner/group allows the web server user (such as `www-data`) to read it, and that `config_files/` remains writable if you plan to rotate credentials from the web UI later.
+
+---
+
 ## Session Security, Throttling & CSRF Protection
 
 | Control | Implementation in `panel/auth.php` |

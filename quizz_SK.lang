@@ -235,7 +235,17 @@
     "title": "Kontrolný kvíz - verzia {version}",
     "default_builtin_config": "vstavaná predvolená",
     "quiz_locked_notice": "Tento kvíz je momentálne uzamknutý vyučujúcim a nie je možné ho spustiť.",
-    "locked_badge": "UZAMKNUTÝ"
+    "locked_badge": "UZAMKNUTÝ",
+    "rule_availability": "Časové okno dostupnosti",
+    "availability_from_to": "od {from} do {to}",
+    "availability_from_only": "Od {from}",
+    "availability_to_only": "Do {to}",
+    "availability_not_started": "Tento kvíz ešte nie je dostupný. Dostupný od {from}.",
+    "availability_not_started_range": "Tento kvíz ešte nie je dostupný. Dostupný od {from} do {to}.",
+    "availability_expired": "Časové okno dostupnosti tohto kvízu vypršalo (dostupný do {to}).",
+    "availability_invalid": "Plán dostupnosti kvízu je nesprávne nakonfigurovaný. Kontaktujte vyučujúceho.",
+    "scheduled_badge": "NAPLÁNOVANÉ",
+    "ended_badge": "UKONČENÉ"
   },
   "configurator": {
     "hero_title": "Nastavenia testu a databázy otázok",
@@ -629,7 +639,24 @@
     "quiz_locked_title": "Uzamknúť tento kvíz (ON / OFF)",
     "quiz_locked_hint": "Zabráni spusteniu tohto konkrétneho kvízu aj v prípade, že študent pozná heslo. Ukladá sa do súboru .conf nezávisle od globálneho režimu údržby (quiz_locked = on / off).",
     "lock_state_on": "ON",
-    "lock_state_off": "OFF"
+    "lock_state_off": "OFF",
+    "availability_window_title": "Časové okno dostupnosti kvízu (dátum a čas spustenia)",
+    "availability_window_hint": "Voliteľné časové okno (DD-MM-RRRR HH:MM, čas servera), počas ktorého môžu študenti kvíz spustiť. Pokus začatý pred koncom okna pokračuje po celý časový limit.",
+    "available_from_label": "Dostupný od (DD-MM-RRRR HH:MM)",
+    "available_to_label": "Dostupný do (DD-MM-RRRR HH:MM)",
+    "available_from_hint": "Najskorší dátum a čas, kedy môže študent kvíz spustiť. Ponechajte prázdne bez obmedzenia začiatku.",
+    "available_to_hint": "Najneskorší dátum a čas, kedy môže študent kvíz spustiť. Ponechajte prázdne bez obmedzenia konca.",
+    "availability_clear_btn": "Vymazať",
+    "availability_picker_title": "Vybrať dátum a čas",
+    "availability_badge_always": "Vždy dostupný",
+    "availability_badge_scheduled": "Naplánované",
+    "availability_badge_active": "Teraz otvorené",
+    "availability_badge_ended": "Ukončené",
+    "availability_badge_invalid": "Neplatný dátum/rozsah",
+    "show_rule_availability_title": "Časové okno dostupnosti",
+    "err_invalid_available_from": "Neplatný dátum alebo čas 'Dostupný od'. Použite formát DD-MM-RRRR HH:MM.",
+    "err_invalid_available_to": "Neplatný dátum alebo čas 'Dostupný do'. Použite formát DD-MM-RRRR HH:MM.",
+    "err_available_range": "'Dostupný od' musí byť skôr ako 'Dostupný do'."
   },
   "editor": {
     "brand_title": "Editor databázy otázok",
@@ -1750,7 +1777,13 @@
     "quiz_session_invalid_data": "Neplatné údaje relácie kvízu.",
     "quiz_ip_mismatch": "Relácia kvízu bola spustená z inej adresy IP.",
     "quiz_student_mismatch": "Údaje študenta sa nezhodujú so spustenou reláciou.",
-    "quiz_locked": "Tento kvíz je momentálne uzamknutý vyučujúcim a nie je možné ho spustiť."
+    "quiz_locked": "Tento kvíz je momentálne uzamknutý vyučujúcim a nie je možné ho spustiť.",
+    "quiz_not_available_yet": "Tento kvíz ešte nie je dostupný. Dostupný od {from}.",
+    "quiz_availability_ended": "Časové okno dostupnosti tohto kvízu vypršalo (dostupný do {to}).",
+    "quiz_availability_invalid": "Plán dostupnosti kvízu je nesprávne nakonfigurovaný. Kontaktujte vyučujúceho.",
+    "conf_val_invalid_available_from": "Neplatná hodnota 'available_from' (očakávané DD-MM-YYYY HH:MM).",
+    "conf_val_invalid_available_to": "Neplatná hodnota 'available_to' (očakávané DD-MM-YYYY HH:MM).",
+    "conf_val_available_range": "'available_from' musí byť skôr ako 'available_to'."
   },
   "login": {
     "page_title": "Administračný panel - prihlásenie",

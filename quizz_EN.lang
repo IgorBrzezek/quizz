@@ -236,7 +236,17 @@
     "title": "Control Quiz - version {version}",
     "default_builtin_config": "built-in default",
     "quiz_locked_notice": "This quiz is currently locked by the instructor and cannot be started.",
-    "locked_badge": "LOCKED"
+    "locked_badge": "LOCKED",
+    "rule_availability": "Availability window",
+    "availability_from_to": "{from} to {to}",
+    "availability_from_only": "From {from}",
+    "availability_to_only": "Until {to}",
+    "availability_not_started": "This quiz is not available yet. Available from {from}.",
+    "availability_not_started_range": "This quiz is not available yet. Available from {from} to {to}.",
+    "availability_expired": "The availability window for this quiz has ended (available until {to}).",
+    "availability_invalid": "The quiz availability schedule is configured incorrectly. Contact the instructor.",
+    "scheduled_badge": "SCHEDULED",
+    "ended_badge": "ENDED"
   },
   "configurator": {
     "hero_title": "Test Settings and Question Database",
@@ -631,7 +641,24 @@
     "quiz_locked_title": "Lock this quiz (ON / OFF)",
     "quiz_locked_hint": "Prevents launching this specific quiz even if a student knows the password. Saved to the .conf file independently of global Maintenance mode (quiz_locked = on / off).",
     "lock_state_on": "ON",
-    "lock_state_off": "OFF"
+    "lock_state_off": "OFF",
+    "availability_window_title": "Quiz availability window (start date and time)",
+    "availability_window_hint": "Optional time window (DD-MM-YYYY HH:MM, server time) during which students can start the quiz. Once started before the deadline, the attempt continues for the full time limit.",
+    "available_from_label": "Available from (DD-MM-YYYY HH:MM)",
+    "available_to_label": "Available until (DD-MM-YYYY HH:MM)",
+    "available_from_hint": "Earliest date and time a student may start the quiz. Leave empty for no start limit.",
+    "available_to_hint": "Latest date and time a student may start the quiz. Leave empty for no end limit.",
+    "availability_clear_btn": "Clear",
+    "availability_picker_title": "Pick date and time",
+    "availability_badge_always": "Always available",
+    "availability_badge_scheduled": "Scheduled",
+    "availability_badge_active": "Open now",
+    "availability_badge_ended": "Ended",
+    "availability_badge_invalid": "Invalid date/range",
+    "show_rule_availability_title": "Availability window",
+    "err_invalid_available_from": "Invalid 'Available from' date/time. Use DD-MM-YYYY HH:MM format.",
+    "err_invalid_available_to": "Invalid 'Available until' date/time. Use DD-MM-YYYY HH:MM format.",
+    "err_available_range": "'Available from' must be earlier than 'Available until'."
   },
   "editor": {
     "brand_title": "Question Database Editor",
@@ -1752,7 +1779,13 @@
     "quiz_session_invalid_data": "Invalid quiz session data.",
     "quiz_ip_mismatch": "The quiz session was started from a different IP address.",
     "quiz_student_mismatch": "The student data does not match the started session.",
-    "quiz_locked": "This quiz is currently locked by the instructor and cannot be started."
+    "quiz_locked": "This quiz is currently locked by the instructor and cannot be started.",
+    "quiz_not_available_yet": "This quiz is not available yet. Available from {from}.",
+    "quiz_availability_ended": "The availability window for this quiz has ended (available until {to}).",
+    "quiz_availability_invalid": "The quiz availability schedule is configured incorrectly. Contact the instructor.",
+    "conf_val_invalid_available_from": "Invalid 'available_from' value (expected DD-MM-YYYY HH:MM).",
+    "conf_val_invalid_available_to": "Invalid 'available_to' value (expected DD-MM-YYYY HH:MM).",
+    "conf_val_available_range": "'available_from' must be earlier than 'available_to'."
   },
   "login": {
     "page_title": "Administration panel - sign in",

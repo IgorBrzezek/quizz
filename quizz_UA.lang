@@ -235,7 +235,17 @@
     "title": "Контрольний тест - версія {version}",
     "default_builtin_config": "вбудована за замовчуванням",
     "quiz_locked_notice": "Цей квіз наразі заблокований викладачем і не може бути запущений.",
-    "locked_badge": "ЗАБЛОКОВАНО"
+    "locked_badge": "ЗАБЛОКОВАНО",
+    "rule_availability": "Вікно доступності",
+    "availability_from_to": "з {from} до {to}",
+    "availability_from_only": "З {from}",
+    "availability_to_only": "До {to}",
+    "availability_not_started": "Цей квіз ще не доступний. Доступний з {from}.",
+    "availability_not_started_range": "Цей квіз ще не доступний. Доступний з {from} до {to}.",
+    "availability_expired": "Час доступності цього квізу минув (був доступний до {to}).",
+    "availability_invalid": "Розклад доступності квізу налаштовано неправильно. Зверніться до викладача.",
+    "scheduled_badge": "ЗАПЛАНОВАНО",
+    "ended_badge": "ЗАВЕРШЕНО"
   },
   "configurator": {
     "hero_title": "Налаштування тестування та бази питань",
@@ -629,7 +639,24 @@
     "quiz_locked_title": "Заблокувати цей квіз (ON / OFF)",
     "quiz_locked_hint": "Блокує запуск цього конкретного квізу, навіть якщо студент знає пароль. Зберігається у файлі .conf незалежно від глобального режиму технічного обслуговування (quiz_locked = on / off).",
     "lock_state_on": "ON",
-    "lock_state_off": "OFF"
+    "lock_state_off": "OFF",
+    "availability_window_title": "Вікно доступності квізу (дата та час запуску)",
+    "availability_window_hint": "Необов'язковий проміжок часу (ДД-ММ-РРРР ГГ:ХХ, час сервера), протягом якого студенти можуть розпочати квіз. Розпочата до дедлайну спроба триває повний ліміт часу.",
+    "available_from_label": "Доступний з (ДД-ММ-РРРР ГГ:ХХ)",
+    "available_to_label": "Доступний до (ДД-ММ-РРРР ГГ:ХХ)",
+    "available_from_hint": "Найраніша дата та час початку квізу для студента. Залиште порожнім, щоб не обмежувати початок.",
+    "available_to_hint": "Найпізніша дата та час початку квізу для студента. Залиште порожнім, щоб не обмежувати завершення.",
+    "availability_clear_btn": "Очистити",
+    "availability_picker_title": "Вибрати дату та час",
+    "availability_badge_always": "Завжди доступний",
+    "availability_badge_scheduled": "Заплановано",
+    "availability_badge_active": "Відкрито зараз",
+    "availability_badge_ended": "Завершено",
+    "availability_badge_invalid": "Неправильна дата/діапазон",
+    "show_rule_availability_title": "Вікно доступності",
+    "err_invalid_available_from": "Неправильна дата або час 'Доступний з'. Використовуйте формат ДД-ММ-РРРР ГГ:ХХ.",
+    "err_invalid_available_to": "Неправильна дата або час 'Доступний до'. Використовуйте формат ДД-ММ-РРРР ГГ:ХХ.",
+    "err_available_range": "Дата 'Доступний з' має бути ранішою за 'Доступний до'."
   },
   "editor": {
     "brand_title": "Редактор бази питань",
@@ -1750,7 +1777,13 @@
     "quiz_session_invalid_data": "Неприпустимі дані сеансу тесту.",
     "quiz_ip_mismatch": "Сеанс тесту розпочато з іншої IP-адреси.",
     "quiz_student_mismatch": "Дані студента не збігаються з розпочатим сеансом.",
-    "quiz_locked": "Цей квіз наразі заблокований викладачем і не може бути запущений."
+    "quiz_locked": "Цей квіз наразі заблокований викладачем і не може бути запущений.",
+    "quiz_not_available_yet": "Цей квіз ще не доступний. Доступний з {from}.",
+    "quiz_availability_ended": "Час доступності цього квізу минув (був доступний до {to}).",
+    "quiz_availability_invalid": "Розклад доступності квізу налаштовано неправильно. Зверніться до викладача.",
+    "conf_val_invalid_available_from": "Неправильне значення 'available_from' (очікується DD-MM-YYYY HH:MM).",
+    "conf_val_invalid_available_to": "Неправильне значення 'available_to' (очікується DD-MM-YYYY HH:MM).",
+    "conf_val_available_range": "'available_from' має бути ранішим за 'available_to'."
   },
   "login": {
     "page_title": "Панель адміністрування - вхід",

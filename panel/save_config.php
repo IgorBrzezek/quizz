@@ -43,6 +43,7 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/quiz_engine.php';
 quiz_admin_require_api();
 
 function bump_version(string $ver): string
@@ -2448,6 +2449,8 @@ HTML;
             $allowStudent = false;
             $maint = false;
             $quizLocked = false;
+            $availableFromRaw = '';
+            $availableToRaw = '';
             $maintImg = 'UnderConstruction.png';
             $qCount = 0;
             $totalQuestions = 0;
@@ -2484,6 +2487,10 @@ HTML;
                         $maint = in_array(strtolower($vl), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
                     } elseif (in_array($kl, ['quiz_locked', 'test_locked', 'locked'], true)) {
                         $quizLocked = in_array(strtolower($vl), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
+                    } elseif (in_array($kl, ['available_from', 'availability_from', 'date_from', 'start_date', 'valid_from'], true)) {
+                        $availableFromRaw = $vl;
+                    } elseif (in_array($kl, ['available_to', 'available_until', 'availability_to', 'date_to', 'end_date', 'valid_to', 'valid_until'], true)) {
+                        $availableToRaw = $vl;
                     } elseif (in_array($kl, ['maintenance_image', 'maintenance_img', 'maintance_image'])) {
                         $maintImg = $vl;
                     }
@@ -2519,6 +2526,7 @@ HTML;
             }
 
             $effectiveQCount = $qCount > 0 ? $qCount : $moduleQCount;
+            $availInfo = qe_check_availability(['availableFromRaw' => $availableFromRaw, 'availableToRaw' => $availableToRaw]);
             $configs[] = [
                 'filename' => $base,
                 'subject' => $subject,
@@ -2527,6 +2535,10 @@ HTML;
                 'allowStudentSelectConfig' => $allowStudent,
                 'maintenanceMode' => $maint,
                 'quizLocked' => $quizLocked,
+                'availableFrom' => $availInfo['availableFrom'],
+                'availableTo' => $availInfo['availableTo'],
+                'availabilityStatus' => $availInfo['status'],
+                'availabilityAllowed' => $availInfo['allowed'],
                 'maintenanceImage' => $maintImg,
                 'questionCount' => $effectiveQCount,
                 'totalQuestions' => $totalQuestions > 0 ? $totalQuestions : $effectiveQCount,
@@ -3286,6 +3298,8 @@ if ($method === 'POST') {
     $titleVal = '';
     $ptsPerQ = null;
     $timeMin = null;
+    $availFromVal = '';
+    $availToVal = '';
     foreach (preg_split('/\r\n|\r|\n/', $configText) ?: [] as $line) {
         $line = trim($line);
         if (!$line || str_starts_with($line, '#') || str_starts_with($line, ';')) continue;
@@ -3305,6 +3319,10 @@ if ($method === 'POST') {
                 $timeMin = (int)$vl;
             } elseif ($kl === 'points_per_question') {
                 $ptsPerQ = (float)$vl;
+            } elseif (in_array($kl, ['available_from', 'availability_from', 'date_from', 'start_date', 'valid_from'], true)) {
+                $availFromVal = $vl;
+            } elseif (in_array($kl, ['available_to', 'available_until', 'availability_to', 'date_to', 'end_date', 'valid_to', 'valid_until'], true)) {
+                $availToVal = $vl;
             }
         }
     }
@@ -3319,6 +3337,9 @@ if ($method === 'POST') {
         }
         if ($ptsPerQ !== null && $ptsPerQ <= 0) {
             $valErrors[] = __t('api.conf_val_pts_gt_zero');
+        }
+        foreach (qe_validate_availability_strings($availFromVal, $availToVal) as $avErr) {
+            $valErrors[] = $avErr;
         }
     }
     if (!$hasGrades) {

@@ -235,7 +235,17 @@
     "title": "Quiz kontrolny - wersja {version}",
     "default_builtin_config": "domyślna wbudowana",
     "quiz_locked_notice": "Ten quiz jest obecnie zablokowany przez prowadzącego i nie można go uruchomić.",
-    "locked_badge": "ZABLOKOWANY"
+    "locked_badge": "ZABLOKOWANY",
+    "rule_availability": "Okno dostępności",
+    "availability_from_to": "od {from} do {to}",
+    "availability_from_only": "Od {from}",
+    "availability_to_only": "Do {to}",
+    "availability_not_started": "Ten quiz nie jest jeszcze dostępny. Dostępny od {from}.",
+    "availability_not_started_range": "Ten quiz nie jest jeszcze dostępny. Dostępny od {from} do {to}.",
+    "availability_expired": "Czas dostępności tego quizu upłynął (był dostępny do {to}).",
+    "availability_invalid": "Harmonogram dostępności quizu jest niepoprawnie skonfigurowany. Skontaktuj się z prowadzącym.",
+    "scheduled_badge": "ZAPLANOWANY",
+    "ended_badge": "ZAKOŃCZONY"
   },
   "configurator": {
     "hero_title": "Ustawienia testu i bazy pytań",
@@ -629,7 +639,24 @@
     "quiz_locked_title": "Blokada wybranego quizu (ON / OFF)",
     "quiz_locked_hint": "Uniemożliwia uruchomienie tego konkretnego quizu nawet po podaniu poprawnego hasła. Zapisywana w pliku .conf niezależnie od globalnej przerwy technicznej (quiz_locked = on / off).",
     "lock_state_on": "ON",
-    "lock_state_off": "OFF"
+    "lock_state_off": "OFF",
+    "availability_window_title": "Okno dostępności quizu (data i godzina rozpoczęcia)",
+    "availability_window_hint": "Opcjonalny przedział czasu (DD-MM-RRRR HH:MM, czas serwera), w którym studenci mogą rozpocząć quiz. Po rozpoczęciu przed terminem końcowym podejście trwa przez pełny limit czasu.",
+    "available_from_label": "Dostępny od (DD-MM-RRRR HH:MM)",
+    "available_to_label": "Dostępny do (DD-MM-RRRR HH:MM)",
+    "available_from_hint": "Najwcześniejsza data i godzina rozpoczęcia quizu przez studenta. Pozostaw puste, aby nie ustawiać początku.",
+    "available_to_hint": "Najpóźniejsza data i godzina rozpoczęcia quizu przez studenta. Pozostaw puste, aby nie ustawiać końca.",
+    "availability_clear_btn": "Wyczyść",
+    "availability_picker_title": "Wybierz datę i godzinę",
+    "availability_badge_always": "Zawsze dostępny",
+    "availability_badge_scheduled": "Zaplanowany",
+    "availability_badge_active": "Otwarty teraz",
+    "availability_badge_ended": "Zakończony",
+    "availability_badge_invalid": "Błędna data/zakres",
+    "show_rule_availability_title": "Okno dostępności",
+    "err_invalid_available_from": "Niepoprawna data lub godzina 'Dostępny od'. Użyj formatu DD-MM-RRRR HH:MM.",
+    "err_invalid_available_to": "Niepoprawna data lub godzina 'Dostępny do'. Użyj formatu DD-MM-RRRR HH:MM.",
+    "err_available_range": "Data 'Dostępny od' musi być wcześniejsza niż 'Dostępny do'."
   },
   "editor": {
     "brand_title": "Edytor bazy pytań",
@@ -1750,7 +1777,13 @@
     "quiz_session_invalid_data": "Nieprawidłowe dane sesji quizu.",
     "quiz_ip_mismatch": "Sesja quizu została rozpoczęta z innego adresu IP.",
     "quiz_student_mismatch": "Dane studenta nie zgadzają się z rozpoczętą sesją.",
-    "quiz_locked": "Ten quiz jest obecnie zablokowany przez prowadzącego i nie można go uruchomić."
+    "quiz_locked": "Ten quiz jest obecnie zablokowany przez prowadzącego i nie można go uruchomić.",
+    "quiz_not_available_yet": "Ten quiz nie jest jeszcze dostępny. Dostępny od {from}.",
+    "quiz_availability_ended": "Czas dostępności tego quizu upłynął (był dostępny do {to}).",
+    "quiz_availability_invalid": "Harmonogram dostępności quizu jest niepoprawnie skonfigurowany. Skontaktuj się z prowadzącym.",
+    "conf_val_invalid_available_from": "Niepoprawna wartość 'available_from' (oczekiwano DD-MM-RRRR HH:MM).",
+    "conf_val_invalid_available_to": "Niepoprawna wartość 'available_to' (oczekiwano DD-MM-RRRR HH:MM).",
+    "conf_val_available_range": "Wartość 'available_from' musi być wcześniejsza niż 'available_to'."
   },
   "login": {
     "page_title": "Panel administracyjny - logowanie",

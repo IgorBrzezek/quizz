@@ -1671,6 +1671,37 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
           <span class="hint"><?= htmlspecialchars(__t('configurator.student_group_help', [], 'Fixed student group for this quiz.')) ?></span>
         </div>
 
+        <div style="grid-column: 1 / -1; background: #ffffff; border: 1px solid var(--line); padding: 14px; border-radius: 0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <span style="font-weight:700;font-size:0.95rem;color:var(--brand)"><?= htmlspecialchars(__t('configurator.availability_window_title', [], 'Quiz availability window (start date and time)')) ?></span>
+            <span id="availabilityStateBadge" style="font-size:0.72rem;font-weight:800;padding:2px 8px;border:1px solid #cbd5e1;background:#f1f5f9;color:#475569;letter-spacing:0.04em;border-radius:0"><?= htmlspecialchars(__t('configurator.availability_badge_always', [], 'Always available')) ?></span>
+          </div>
+          <div class="hint" style="margin-bottom:12px">
+            <?= htmlspecialchars(__t('configurator.availability_window_hint', [], 'Optional time window (DD-MM-YYYY HH:MM, server time) during which students can start the quiz. Once started before the deadline, the attempt continues for the full time limit.')) ?>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:14px">
+            <div class="form-field">
+              <label for="cfgAvailableFrom"><?= htmlspecialchars(__t('configurator.available_from_label', [], 'Available from (DD-MM-YYYY HH:MM)')) ?></label>
+              <div style="display:flex;align-items:center;gap:6px">
+                <input type="text" id="cfgAvailableFrom" value="" placeholder="DD-MM-YYYY HH:MM" maxlength="16" autocomplete="off" style="flex:1;min-width:0;border-radius:0">
+                <input type="datetime-local" id="cfgAvailableFromPicker" title="<?= htmlspecialchars(__t('configurator.availability_picker_title', [], 'Pick date and time')) ?>" style="width:38px;min-width:38px;padding:4px;border-radius:0;cursor:pointer">
+                <button type="button" class="btn btn-sm btn-ghost" id="btnClearAvailableFrom" style="border:1px solid var(--line);border-radius:0;padding:6px 10px"><?= htmlspecialchars(__t('configurator.availability_clear_btn', [], 'Clear')) ?></button>
+              </div>
+              <span class="hint"><?= htmlspecialchars(__t('configurator.available_from_hint', [], 'Earliest date and time a student may start the quiz. Leave empty for no start limit.')) ?></span>
+            </div>
+
+            <div class="form-field">
+              <label for="cfgAvailableTo"><?= htmlspecialchars(__t('configurator.available_to_label', [], 'Available until (DD-MM-YYYY HH:MM)')) ?></label>
+              <div style="display:flex;align-items:center;gap:6px">
+                <input type="text" id="cfgAvailableTo" value="" placeholder="DD-MM-YYYY HH:MM" maxlength="16" autocomplete="off" style="flex:1;min-width:0;border-radius:0">
+                <input type="datetime-local" id="cfgAvailableToPicker" title="<?= htmlspecialchars(__t('configurator.availability_picker_title', [], 'Pick date and time')) ?>" style="width:38px;min-width:38px;padding:4px;border-radius:0;cursor:pointer">
+                <button type="button" class="btn btn-sm btn-ghost" id="btnClearAvailableTo" style="border:1px solid var(--line);border-radius:0;padding:6px 10px"><?= htmlspecialchars(__t('configurator.availability_clear_btn', [], 'Clear')) ?></button>
+              </div>
+              <span class="hint"><?= htmlspecialchars(__t('configurator.available_to_hint', [], 'Latest date and time a student may start the quiz. Leave empty for no end limit.')) ?></span>
+            </div>
+          </div>
+        </div>
+
         <div class="form-field" style="grid-column: 1 / -1;">
           <label for="cfgDescription"><?= htmlspecialchars(__t('configurator.quiz_description_field', [], 'Quiz description (instructions for students)')) ?></label>
           <textarea id="cfgDescription" rows="3" placeholder="<?= htmlspecialchars(__t('configurator.description_placeholder')) ?>"></textarea>
@@ -1858,6 +1889,13 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
               <input type="checkbox" id="cfgShowRuleGradeScale" checked>
               <div>
                 <div class="checkbox-card-title"><?= htmlspecialchars(__t('configurator.show_rule_grade_scale_title')) ?></div>
+              </div>
+            </label>
+
+            <label class="checkbox-card is-checked" for="cfgShowRuleAvailability">
+              <input type="checkbox" id="cfgShowRuleAvailability" checked>
+              <div>
+                <div class="checkbox-card-title"><?= htmlspecialchars(__t('configurator.show_rule_availability_title', [], 'Availability window')) ?></div>
               </div>
             </label>
           </div>
@@ -2844,6 +2882,142 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     }
   }
 
+  function parseAvailabilityDateTime(raw) {
+    const clean = String(raw || '').trim();
+    if (!clean) {
+      return { empty: true, valid: true, ts: null, formatted: '', isoLocal: '' };
+    }
+    let day = 0, month = 0, year = 0, hour = 0, minute = 0;
+    let m = clean.match(/^(\d{2})[-.](\d{2})[-.](\d{4})\s+(\d{2}):(\d{2})(?::\d{2})?$/);
+    if (m) {
+      day = parseInt(m[1], 10);
+      month = parseInt(m[2], 10);
+      year = parseInt(m[3], 10);
+      hour = parseInt(m[4], 10);
+      minute = parseInt(m[5], 10);
+    } else {
+      m = clean.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::\d{2})?$/);
+      if (!m) {
+        return { empty: false, valid: false, ts: null, formatted: '', isoLocal: '' };
+      }
+      year = parseInt(m[1], 10);
+      month = parseInt(m[2], 10);
+      day = parseInt(m[3], 10);
+      hour = parseInt(m[4], 10);
+      minute = parseInt(m[5], 10);
+    }
+    if (year < 1970 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31 || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+      return { empty: false, valid: false, ts: null, formatted: '', isoLocal: '' };
+    }
+    const dt = new Date(year, month - 1, day, hour, minute, 0, 0);
+    if (
+      isNaN(dt.getTime())
+      || dt.getFullYear() !== year
+      || dt.getMonth() !== month - 1
+      || dt.getDate() !== day
+      || dt.getHours() !== hour
+      || dt.getMinutes() !== minute
+    ) {
+      return { empty: false, valid: false, ts: null, formatted: '', isoLocal: '' };
+    }
+    const pad = (n) => String(n).padStart(2, '0');
+    return {
+      empty: false,
+      valid: true,
+      ts: dt.getTime(),
+      formatted: `${pad(day)}-${pad(month)}-${year} ${pad(hour)}:${pad(minute)}`,
+      isoLocal: `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`
+    };
+  }
+
+  function syncAvailabilityPickerFromText(textId, pickerId) {
+    const textEl = $('#' + textId);
+    const pickerEl = $('#' + pickerId);
+    if (!textEl || !pickerEl) return;
+    const parsed = parseAvailabilityDateTime(textEl.value);
+    pickerEl.value = (parsed.valid && !parsed.empty) ? parsed.isoLocal : '';
+  }
+
+  function updateAvailabilityBadge() {
+    const badge = $('#availabilityStateBadge');
+    const fromEl = $('#cfgAvailableFrom');
+    const toEl = $('#cfgAvailableTo');
+    if (!badge || !fromEl || !toEl) return;
+    const f = parseAvailabilityDateTime(fromEl.value);
+    const t = parseAvailabilityDateTime(toEl.value);
+    const setBadge = (text, bg, fg, border) => {
+      badge.textContent = text;
+      badge.style.background = bg;
+      badge.style.color = fg;
+      badge.style.borderColor = border;
+    };
+    if (!f.valid || !t.valid || (f.ts !== null && t.ts !== null && f.ts >= t.ts)) {
+      setBadge(I18n.t('configurator.availability_badge_invalid', null, 'Invalid date/range'), '#fee2e2', '#991b1b', '#fecaca');
+      return;
+    }
+    if (f.empty && t.empty) {
+      setBadge(I18n.t('configurator.availability_badge_always', null, 'Always available'), '#f1f5f9', '#475569', '#cbd5e1');
+      return;
+    }
+    const now = Date.now();
+    if (f.ts !== null && now < f.ts) {
+      setBadge(I18n.t('configurator.availability_badge_scheduled', null, 'Scheduled'), '#fef3c7', '#92400e', '#fde68a');
+      return;
+    }
+    if (t.ts !== null && now >= t.ts) {
+      setBadge(I18n.t('configurator.availability_badge_ended', null, 'Ended'), '#fee2e2', '#991b1b', '#fecaca');
+      return;
+    }
+    setBadge(I18n.t('configurator.availability_badge_active', null, 'Open now'), '#dcfce7', '#166534', '#bbf7d0');
+  }
+
+  function bindAvailabilityControls() {
+    const pairs = [
+      { textId: 'cfgAvailableFrom', pickerId: 'cfgAvailableFromPicker', clearId: 'btnClearAvailableFrom' },
+      { textId: 'cfgAvailableTo', pickerId: 'cfgAvailableToPicker', clearId: 'btnClearAvailableTo' }
+    ];
+    for (const p of pairs) {
+      const textEl = $('#' + p.textId);
+      const pickerEl = $('#' + p.pickerId);
+      const clearEl = $('#' + p.clearId);
+      if (textEl) {
+        textEl.addEventListener('blur', () => {
+          const parsed = parseAvailabilityDateTime(textEl.value);
+          if (parsed.valid && !parsed.empty) {
+            textEl.value = parsed.formatted;
+          }
+          syncAvailabilityPickerFromText(p.textId, p.pickerId);
+          updateAvailabilityBadge();
+          generateConfPreview();
+        });
+        textEl.addEventListener('input', () => {
+          syncAvailabilityPickerFromText(p.textId, p.pickerId);
+          updateAvailabilityBadge();
+        });
+      }
+      if (pickerEl) {
+        pickerEl.addEventListener('change', () => {
+          if (textEl) {
+            const parsed = parseAvailabilityDateTime(pickerEl.value);
+            textEl.value = (parsed.valid && !parsed.empty) ? parsed.formatted : '';
+            updateAvailabilityBadge();
+            updateCalculations();
+            markConfDirty();
+          }
+        });
+      }
+      if (clearEl) {
+        clearEl.addEventListener('click', () => {
+          if (textEl) textEl.value = '';
+          if (pickerEl) pickerEl.value = '';
+          updateAvailabilityBadge();
+          updateCalculations();
+          markConfDirty();
+        });
+      }
+    }
+  }
+
   function updateQuizLockedBadge() {
     const cb = $('#cfgQuizLocked');
     const badge = $('#quizLockedStateBadge');
@@ -3123,6 +3297,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
 
   async function init() {
     bindEvents();
+    bindAvailabilityControls();
     setupCollapsibleCards();
     setupStatsLoggingControls();
     setupUserAccountModal();
@@ -3601,6 +3776,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
       'cfgTargetFilename', 'cfgSubject', 'cfgTitle', 'cfgAllowStudentSelectConfig',
       'cfgDescription', 'cfgShowDescription', 'cfgAllowChangeLanguage', 'cfgPassword',
       'cfgStudentGroup', 'cfgLockStudentGroup', 'cfgUppercaseStudentName', 'cfgQuizLocked',
+      'cfgAvailableFrom', 'cfgAvailableTo', 'cfgShowRuleAvailability',
       'cfgAdditionalQuestionsEnabled', 'cfgAdditionalMultiCount', 'cfgAdditionalSingleCount', 'cfgAdditionalOpenCount',
       'cfgTimeMinutes', 'cfgPointsPerQ', 'cfgQuestionVersion', 'cfgShuffleQuestions',
       'cfgShuffleAnswers', 'cfgShowSummary', 'cfgBlockIp', 'cfgMaxAttemptsPerIp',
@@ -4169,6 +4345,11 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
       $('#cfgQuizLocked').checked = false;
       updateCheckboxCardState($('#cfgQuizLocked'));
     }
+    if ($('#cfgAvailableFrom')) $('#cfgAvailableFrom').value = '';
+    if ($('#cfgAvailableTo')) $('#cfgAvailableTo').value = '';
+    if ($('#cfgAvailableFromPicker')) $('#cfgAvailableFromPicker').value = '';
+    if ($('#cfgAvailableToPicker')) $('#cfgAvailableToPicker').value = '';
+    updateAvailabilityBadge();
     if ($('#cfgUppercaseStudentName')) {
       $('#cfgUppercaseStudentName').checked = false;
       updateCheckboxCardState($('#cfgUppercaseStudentName'));
@@ -4186,7 +4367,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
       $('#cfgShowDescription').checked = false;
       updateCheckboxCardState($('#cfgShowDescription'));
     }
-    ['cfgShowRuleTestDataset', 'cfgShowRuleQuestionRandomization', 'cfgShowRuleShuffleAnswers', 'cfgShowRuleIpLimit', 'cfgShowRuleIndexLimit', 'cfgShowRuleGradeScale'].forEach((id) => {
+    ['cfgShowRuleTestDataset', 'cfgShowRuleQuestionRandomization', 'cfgShowRuleShuffleAnswers', 'cfgShowRuleIpLimit', 'cfgShowRuleIndexLimit', 'cfgShowRuleGradeScale', 'cfgShowRuleAvailability'].forEach((id) => {
       const el = $('#' + id);
       if (el) {
         el.checked = true;
@@ -4303,6 +4484,10 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
           const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
           const el = $('#cfgShowRuleGradeScale');
           if (el) { el.checked = isY; updateCheckboxCardState(el); }
+        } else if (lk === 'show_rule_availability') {
+          const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
+          const el = $('#cfgShowRuleAvailability');
+          if (el) { el.checked = isY; updateCheckboxCardState(el); }
         } else if (lk === 'allow_change_language' || lk === 'allow_language_change' || lk === 'enable_language_change') {
           const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
           const el = $('#cfgAllowChangeLanguage');
@@ -4319,6 +4504,16 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
           const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
           const el = $('#cfgQuizLocked');
           if (el) { el.checked = isY; updateCheckboxCardState(el); }
+        } else if (lk === 'available_from' || lk === 'availability_from' || lk === 'date_from' || lk === 'start_date' || lk === 'valid_from') {
+          const parsedDt = parseAvailabilityDateTime(val);
+          if ($('#cfgAvailableFrom')) $('#cfgAvailableFrom').value = (parsedDt.valid && !parsedDt.empty) ? parsedDt.formatted : val;
+          syncAvailabilityPickerFromText('cfgAvailableFrom', 'cfgAvailableFromPicker');
+          updateAvailabilityBadge();
+        } else if (lk === 'available_to' || lk === 'available_until' || lk === 'availability_to' || lk === 'date_to' || lk === 'end_date' || lk === 'valid_to' || lk === 'valid_until') {
+          const parsedDt = parseAvailabilityDateTime(val);
+          if ($('#cfgAvailableTo')) $('#cfgAvailableTo').value = (parsedDt.valid && !parsedDt.empty) ? parsedDt.formatted : val;
+          syncAvailabilityPickerFromText('cfgAvailableTo', 'cfgAvailableToPicker');
+          updateAvailabilityBadge();
         } else if (lk === 'uppercase_student_name' || lk === 'uppercase_name' || lk === 'student_name_uppercase') {
           const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
           const el = $('#cfgUppercaseStudentName');
@@ -5435,12 +5630,19 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     const showRuleIpLimit = ($('#cfgShowRuleIpLimit') && $('#cfgShowRuleIpLimit').checked) ? 'on' : 'off';
     const showRuleIndexLimit = ($('#cfgShowRuleIndexLimit') && $('#cfgShowRuleIndexLimit').checked) ? 'on' : 'off';
     const showRuleGradeScale = ($('#cfgShowRuleGradeScale') && $('#cfgShowRuleGradeScale').checked) ? 'on' : 'off';
+    const showRuleAvailability = ($('#cfgShowRuleAvailability') && $('#cfgShowRuleAvailability').checked) ? 'on' : 'off';
     const allowChangeLang = ($('#cfgAllowChangeLanguage') && $('#cfgAllowChangeLanguage').checked) ? 'yes' : 'no';
     const quizPass = ($('#cfgPassword') ? $('#cfgPassword').value.trim() : '');
     const studentGrp = ($('#cfgStudentGroup') ? $('#cfgStudentGroup').value.trim() : '');
     const lockStudentGrp = ($('#cfgLockStudentGroup') && $('#cfgLockStudentGroup').checked) ? 'yes' : 'no';
     const uppercaseStudentName = ($('#cfgUppercaseStudentName') && $('#cfgUppercaseStudentName').checked) ? 'yes' : 'no';
     const quizLocked = ($('#cfgQuizLocked') && $('#cfgQuizLocked').checked) ? 'on' : 'off';
+    const rawAvailableFrom = $('#cfgAvailableFrom') ? $('#cfgAvailableFrom').value.trim() : '';
+    const parsedAvailFrom = parseAvailabilityDateTime(rawAvailableFrom);
+    const availableFrom = (parsedAvailFrom.valid && !parsedAvailFrom.empty) ? parsedAvailFrom.formatted : rawAvailableFrom;
+    const rawAvailableTo = $('#cfgAvailableTo') ? $('#cfgAvailableTo').value.trim() : '';
+    const parsedAvailTo = parseAvailabilityDateTime(rawAvailableTo);
+    const availableTo = (parsedAvailTo.valid && !parsedAvailTo.empty) ? parsedAvailTo.formatted : rawAvailableTo;
     const avail = getQuizAvailableQuestionTypes();
     const additionalEnabled = ($('#cfgAdditionalQuestionsEnabled') && $('#cfgAdditionalQuestionsEnabled').checked) ? 'yes' : 'no';
     const additionalMulti = avail.hasMulti ? Math.max(0, parseInt($('#cfgAdditionalMultiCount') ? $('#cfgAdditionalMultiCount').value : 0, 10) || 0) : 0;
@@ -5477,12 +5679,15 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     lines.push(`show_rule_ip_limit = ${showRuleIpLimit}`);
     lines.push(`show_rule_index_limit = ${showRuleIndexLimit}`);
     lines.push(`show_rule_grade_scale = ${showRuleGradeScale}`);
+    lines.push(`show_rule_availability = ${showRuleAvailability}`);
     lines.push(`allow_change_language = ${allowChangeLang}`);
     lines.push(`password = ${quizPass}`);
     lines.push(`student_group = ${studentGrp}`);
     lines.push(`lock_student_group = ${lockStudentGrp}`);
     lines.push(`uppercase_student_name = ${uppercaseStudentName}`);
     lines.push(`quiz_locked = ${quizLocked}`);
+    lines.push(`available_from = ${availableFrom}`);
+    lines.push(`available_to = ${availableTo}`);
     lines.push(`additional_questions_enabled = ${additionalEnabled}`);
     lines.push(`additional_questions_multi = ${additionalMulti}`);
     lines.push(`additional_questions_single = ${additionalSingle}`);
@@ -6253,7 +6458,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
       $('#cfgShowDescription').checked = false;
       updateCheckboxCardState($('#cfgShowDescription'));
     }
-    ['cfgShowRuleTestDataset', 'cfgShowRuleQuestionRandomization', 'cfgShowRuleShuffleAnswers', 'cfgShowRuleIpLimit', 'cfgShowRuleIndexLimit', 'cfgShowRuleGradeScale'].forEach((id) => {
+    ['cfgShowRuleTestDataset', 'cfgShowRuleQuestionRandomization', 'cfgShowRuleShuffleAnswers', 'cfgShowRuleIpLimit', 'cfgShowRuleIndexLimit', 'cfgShowRuleGradeScale', 'cfgShowRuleAvailability'].forEach((id) => {
       const el = $('#' + id);
       if (el) {
         el.checked = true;
@@ -6294,6 +6499,11 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
       $('#cfgQuizLocked').checked = false;
       updateCheckboxCardState($('#cfgQuizLocked'));
     }
+    if ($('#cfgAvailableFrom')) $('#cfgAvailableFrom').value = '';
+    if ($('#cfgAvailableTo')) $('#cfgAvailableTo').value = '';
+    if ($('#cfgAvailableFromPicker')) $('#cfgAvailableFromPicker').value = '';
+    if ($('#cfgAvailableToPicker')) $('#cfgAvailableToPicker').value = '';
+    updateAvailabilityBadge();
     if ($('#cfgAdditionalQuestionsEnabled')) {
       $('#cfgAdditionalQuestionsEnabled').checked = false;
       updateCheckboxCardState($('#cfgAdditionalQuestionsEnabled'));
@@ -6443,6 +6653,8 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
       subject: '',
       timeMinutes: 0,
       pointsPerQuestion: 0,
+      availableFrom: '',
+      availableTo: '',
       filesCount: 0,
       totalQuestions: 0,
       missingFiles: [],
@@ -6484,6 +6696,8 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
         if (lk === 'title') info.title = val;
         if (lk === 'time_minutes') info.timeMinutes = parseInt(val, 10) || 0;
         if (lk === 'points_per_question') info.pointsPerQuestion = parseFloat(val) || 0;
+        if (lk === 'available_from' || lk === 'availability_from' || lk === 'date_from' || lk === 'start_date' || lk === 'valid_from') info.availableFrom = val;
+        if (lk === 'available_to' || lk === 'available_until' || lk === 'availability_to' || lk === 'date_to' || lk === 'end_date' || lk === 'valid_to' || lk === 'valid_until') info.availableTo = val;
       } else if (section === 'files') {
         const cnt = parseInt(val, 10);
         if (isNaN(cnt) || cnt <= 0) {
@@ -6523,6 +6737,17 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     }
     if (info.pointsPerQuestion <= 0) {
       errors.push(I18n.t('configurator.err_points_zero', null, 'Points per question (points_per_question) must be greater than 0.'));
+    }
+    const parsedFrom = parseAvailabilityDateTime(info.availableFrom);
+    const parsedTo = parseAvailabilityDateTime(info.availableTo);
+    if (!parsedFrom.valid) {
+      errors.push(I18n.t('configurator.err_invalid_available_from', null, "Invalid 'Available from' date/time. Use DD-MM-YYYY HH:MM format."));
+    }
+    if (!parsedTo.valid) {
+      errors.push(I18n.t('configurator.err_invalid_available_to', null, "Invalid 'Available until' date/time. Use DD-MM-YYYY HH:MM format."));
+    }
+    if (parsedFrom.valid && parsedTo.valid && parsedFrom.ts !== null && parsedTo.ts !== null && parsedFrom.ts >= parsedTo.ts) {
+      errors.push(I18n.t('configurator.err_available_range', null, "'Available from' must be earlier than 'Available until'."));
     }
 
     if (info.filesCount === 0 && Object.keys(parsedModules).length === 0) {

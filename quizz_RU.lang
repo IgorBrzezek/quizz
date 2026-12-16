@@ -235,7 +235,17 @@
     "title": "Контрольный тест - версия {version}",
     "default_builtin_config": "встроенная по умолчанию",
     "quiz_locked_notice": "Этот квиз в данный момент заблокирован преподавателем и не может быть запущен.",
-    "locked_badge": "ЗАБЛОКИРОВАНО"
+    "locked_badge": "ЗАБЛОКИРОВАНО",
+    "rule_availability": "Окно доступности",
+    "availability_from_to": "с {from} до {to}",
+    "availability_from_only": "С {from}",
+    "availability_to_only": "До {to}",
+    "availability_not_started": "Этот квиз ещё не доступен. Доступен с {from}.",
+    "availability_not_started_range": "Этот квиз ещё не доступен. Доступен с {from} до {to}.",
+    "availability_expired": "Время доступности этого квиза истекло (был доступен до {to}).",
+    "availability_invalid": "Расписание доступности квиза настроено неверно. Обратитесь к преподавателю.",
+    "scheduled_badge": "ЗАПЛАНИРОВАН",
+    "ended_badge": "ЗАВЕРШЁН"
   },
   "configurator": {
     "hero_title": "Настройки тестирования и базы вопросов",
@@ -629,7 +639,24 @@
     "quiz_locked_title": "Заблокировать этот квиз (ON / OFF)",
     "quiz_locked_hint": "Блокирует запуск этого конкретного квиза, даже если студент знает пароль. Сохраняется в файле .conf независимо от глобального режима технического обслуживания (quiz_locked = on / off).",
     "lock_state_on": "ON",
-    "lock_state_off": "OFF"
+    "lock_state_off": "OFF",
+    "availability_window_title": "Окно доступности квиза (дата и время запуска)",
+    "availability_window_hint": "Необязательный интервал времени (ДД-ММ-ГГГГ ЧЧ:ММ, время сервера), в течение которого студенты могут начать квиз. Начатая до окончания окна попытка длится весь отведённый лимит времени.",
+    "available_from_label": "Доступен с (ДД-ММ-ГГГГ ЧЧ:ММ)",
+    "available_to_label": "Доступен до (ДД-ММ-ГГГГ ЧЧ:ММ)",
+    "available_from_hint": "Самые ранние дата и время начала квиза для студента. Оставьте пустым, чтобы не ограничивать начало.",
+    "available_to_hint": "Самые поздние дата и время начала квиза для студента. Оставьте пустым, чтобы не ограничивать окончание.",
+    "availability_clear_btn": "Очистить",
+    "availability_picker_title": "Выбрать дату и время",
+    "availability_badge_always": "Всегда доступен",
+    "availability_badge_scheduled": "Запланирован",
+    "availability_badge_active": "Открыт сейчас",
+    "availability_badge_ended": "Завершён",
+    "availability_badge_invalid": "Неверная дата/интервал",
+    "show_rule_availability_title": "Окно доступности",
+    "err_invalid_available_from": "Неверная дата или время 'Доступен с'. Используйте формат ДД-ММ-ГГГГ ЧЧ:ММ.",
+    "err_invalid_available_to": "Неверная дата или время 'Доступен до'. Используйте формат ДД-ММ-ГГГГ ЧЧ:ММ.",
+    "err_available_range": "Дата 'Доступен с' должна быть раньше даты 'Доступен до'."
   },
   "editor": {
     "brand_title": "Редактор базы вопросов",
@@ -1750,7 +1777,13 @@
     "quiz_session_invalid_data": "Недопустимые данные сеанса теста.",
     "quiz_ip_mismatch": "Сеанс теста запущен с другого IP-адреса.",
     "quiz_student_mismatch": "Данные студента не совпадают с запущенным сеансом.",
-    "quiz_locked": "Этот квиз в данный момент заблокирован преподавателем и не может быть запущен."
+    "quiz_locked": "Этот квиз в данный момент заблокирован преподавателем и не может быть запущен.",
+    "quiz_not_available_yet": "Этот квиз ещё не доступен. Доступен с {from}.",
+    "quiz_availability_ended": "Время доступности этого квиза истекло (был доступен до {to}).",
+    "quiz_availability_invalid": "Расписание доступности квиза настроено неверно. Обратитесь к преподавателю.",
+    "conf_val_invalid_available_from": "Неверное значение 'available_from' (ожидается DD-MM-YYYY HH:MM).",
+    "conf_val_invalid_available_to": "Неверное значение 'available_to' (ожидается DD-MM-YYYY HH:MM).",
+    "conf_val_available_range": "'available_from' должно быть раньше, чем 'available_to'."
   },
   "login": {
     "page_title": "Панель администрирования - вход",

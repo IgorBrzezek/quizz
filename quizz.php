@@ -94,6 +94,98 @@ function resolve_conf_path_quiz(string $confFile, string $confDir, string $baseD
     return $pConfig;
 }
 
+function parse_availability_datetime_quiz(string $raw): array {
+    $clean = trim($raw);
+    if ($clean === '') {
+        return ['empty' => true, 'valid' => true, 'ts' => null, 'formatted' => '', 'raw' => ''];
+    }
+    $day = 0; $month = 0; $year = 0; $hour = 0; $minute = 0; $second = 0; $matched = false;
+    if (preg_match('/^(\d{2})[-.](\d{2})[-.](\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?$/', $clean, $m)) {
+        $day = (int)$m[1]; $month = (int)$m[2]; $year = (int)$m[3];
+        $hour = (int)$m[4]; $minute = (int)$m[5]; $second = isset($m[6]) ? (int)$m[6] : 0;
+        $matched = true;
+    } elseif (preg_match('/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::(\d{2}))?$/', $clean, $m)) {
+        $year = (int)$m[1]; $month = (int)$m[2]; $day = (int)$m[3];
+        $hour = (int)$m[4]; $minute = (int)$m[5]; $second = isset($m[6]) ? (int)$m[6] : 0;
+        $matched = true;
+    }
+    if (!$matched || $year < 1970 || $year > 2100 || !checkdate($month, $day, $year) || $hour < 0 || $hour > 23 || $minute < 0 || $minute > 59 || $second < 0 || $second > 59) {
+        return ['empty' => false, 'valid' => false, 'ts' => null, 'formatted' => '', 'raw' => $clean];
+    }
+    $dt = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', sprintf('%04d-%02d-%02d %02d:%02d:%02d', $year, $month, $day, $hour, $minute, $second));
+    if (!$dt) {
+        return ['empty' => false, 'valid' => false, 'ts' => null, 'formatted' => '', 'raw' => $clean];
+    }
+    return ['empty' => false, 'valid' => true, 'ts' => $dt->getTimestamp(), 'formatted' => $dt->format('d-m-Y H:i'), 'raw' => $clean];
+}
+
+function check_availability_quiz(array $cfg, ?int $now = null): array {
+    $nowTs = $now ?? time();
+    $fromParsed = parse_availability_datetime_quiz((string)($cfg['availableFromRaw'] ?? $cfg['availableFrom'] ?? ''));
+    $toParsed = parse_availability_datetime_quiz((string)($cfg['availableToRaw'] ?? $cfg['availableTo'] ?? ''));
+    $fromFmt = $fromParsed['valid'] ? $fromParsed['formatted'] : '';
+    $toFmt = $toParsed['valid'] ? $toParsed['formatted'] : '';
+    $fromTs = $fromParsed['valid'] ? $fromParsed['ts'] : null;
+    $toTs = $toParsed['valid'] ? $toParsed['ts'] : null;
+
+    $allowed = true;
+    $status = 'open';
+    if (!$fromParsed['valid'] || !$toParsed['valid']) {
+        $allowed = false;
+        $status = 'invalid_format';
+    } elseif ($fromTs !== null && $toTs !== null && $fromTs >= $toTs) {
+        $allowed = false;
+        $status = 'invalid_range';
+    } elseif ($fromTs !== null && $nowTs < $fromTs) {
+        $allowed = false;
+        $status = 'not_started';
+    } elseif ($toTs !== null && $nowTs >= $toTs) {
+        $allowed = false;
+        $status = 'expired';
+    }
+
+    return [
+        'allowed' => $allowed,
+        'status' => $status,
+        'availableFrom' => $fromFmt,
+        'availableTo' => $toFmt,
+        'fromTs' => $fromTs,
+        'toTs' => $toTs,
+        'serverTimeTs' => $nowTs,
+    ];
+}
+
+function format_availability_notice_quiz(array $avail): string {
+    if (!empty($avail['allowed'])) return '';
+    $from = (string)($avail['availableFrom'] ?? '');
+    $to = (string)($avail['availableTo'] ?? '');
+    if ($avail['status'] === 'not_started') {
+        if ($from !== '' && $to !== '') {
+            return __t('quizz.availability_not_started_range', ['from' => $from, 'to' => $to], "This quiz is not available yet. Available from {$from} to {$to}.");
+        }
+        return __t('quizz.availability_not_started', ['from' => $from], "This quiz is not available yet. Available from {$from}.");
+    }
+    if ($avail['status'] === 'expired') {
+        return __t('quizz.availability_expired', ['to' => $to, 'from' => $from], "The availability window for this quiz has ended (available until {$to}).");
+    }
+    return __t('quizz.availability_invalid', [], 'The quiz availability schedule is configured incorrectly. Contact the instructor.');
+}
+
+function format_availability_rule_quiz(array $avail): string {
+    $from = (string)($avail['availableFrom'] ?? '');
+    $to = (string)($avail['availableTo'] ?? '');
+    if ($from !== '' && $to !== '') {
+        return __t('quizz.availability_from_to', ['from' => $from, 'to' => $to], "{$from} to {$to}");
+    }
+    if ($from !== '') {
+        return __t('quizz.availability_from_only', ['from' => $from], "From {$from}");
+    }
+    if ($to !== '') {
+        return __t('quizz.availability_to_only', ['to' => $to], "Until {$to}");
+    }
+    return '';
+}
+
 function parse_conf_text_quiz(string $text): array {
     $cfg = [
         'title' => 'Kryptologia',
@@ -114,8 +206,13 @@ function parse_conf_text_quiz(string $text): array {
         'showRuleIpLimit' => true,
         'showRuleIndexLimit' => true,
         'showRuleGradeScale' => true,
+        'showRuleAvailability' => true,
         'maintenanceMode' => false,
         'quizLocked' => false,
+        'availableFrom' => '',
+        'availableTo' => '',
+        'availableFromRaw' => '',
+        'availableToRaw' => '',
         'maintenanceImage' => 'UnderConstruction.png',
         'allowStudentSelectConfig' => false,
         'showDescription' => false,
@@ -174,8 +271,18 @@ function parse_conf_text_quiz(string $text): array {
             elseif ($lk === 'show_rule_ip_limit') $cfg['showRuleIpLimit'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif ($lk === 'show_rule_index_limit') $cfg['showRuleIndexLimit'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif ($lk === 'show_rule_grade_scale') $cfg['showRuleGradeScale'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
+            elseif ($lk === 'show_rule_availability') $cfg['showRuleAvailability'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif (in_array($lk, ['maintenance_mode', 'maintenance', 'maintance_mode'], true)) $cfg['maintenanceMode'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
             elseif (in_array($lk, ['quiz_locked', 'test_locked', 'locked'], true)) $cfg['quizLocked'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
+            elseif (in_array($lk, ['available_from', 'availability_from', 'date_from', 'start_date', 'valid_from'], true)) {
+                $cfg['availableFromRaw'] = $v;
+                $parsedDt = parse_availability_datetime_quiz($v);
+                $cfg['availableFrom'] = ($parsedDt['valid'] && !$parsedDt['empty']) ? $parsedDt['formatted'] : '';
+            } elseif (in_array($lk, ['available_to', 'available_until', 'availability_to', 'date_to', 'end_date', 'valid_to', 'valid_until'], true)) {
+                $cfg['availableToRaw'] = $v;
+                $parsedDt = parse_availability_datetime_quiz($v);
+                $cfg['availableTo'] = ($parsedDt['valid'] && !$parsedDt['empty']) ? $parsedDt['formatted'] : '';
+            }
             elseif (in_array($lk, ['maintenance_image', 'maintenance_img', 'maintance_image'], true)) $cfg['maintenanceImage'] = $v ?: 'UnderConstruction.png';
             elseif ($lk === 'allow_student_select_config') $cfg['allowStudentSelectConfig'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif ($lk === 'show_description' || $lk === 'show_quiz_info') $cfg['showDescription'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
@@ -328,10 +435,16 @@ if ($activeAllowsSelect) {
         $qC = ($qClosed > 0 || $qOpen > 0)
             ? ($qClosed + $qOpen)
             : (!empty($parsed['modules']) ? array_sum($parsed['modules']) : 0);
+        $availParsed = check_availability_quiz($parsed);
         $availableConfigs[] = [
             'filename' => $b,
             'subject' => $parsed['subject'] ?? $b,
             'title' => $parsed['title'] ?? $b,
+            'quizLocked' => !empty($parsed['quizLocked']),
+            'availableFrom' => $availParsed['availableFrom'],
+            'availableTo' => $availParsed['availableTo'],
+            'availabilityStatus' => $availParsed['status'],
+            'availabilityAllowed' => $availParsed['allowed'],
             'questionCount' => $qC,
             'isActive' => ($b === $activeConfName)
         ];
@@ -342,6 +455,10 @@ $globalMaint = get_global_maintenance_status_quiz($confDir, $baseDir);
 $isMaintenance = (bool)$globalMaint['maintenance'];
 $maintImage = $globalMaint['image'] ?: 'UnderConstruction.png';
 $isQuizLocked = !empty($cfg['quizLocked']);
+$availInfo = check_availability_quiz($cfg);
+$isAvailabilityBlocked = empty($availInfo['allowed']);
+$availNoticeMessage = format_availability_notice_quiz($availInfo);
+$availRuleText = format_availability_rule_quiz($availInfo);
 
 $passwordRequired = trim((string)($cfg['password'] ?? '')) !== '';
 $cfg['passwordRequired'] = $passwordRequired;
@@ -359,6 +476,9 @@ $serverPayload = [
     'maintenanceMessage' => $isMaintenance ? __t('quizz.server_in_maintenance') : '',
     'isQuizLocked' => $isQuizLocked,
     'quizLockedMessage' => $isQuizLocked ? __t('quizz.quiz_locked_notice', [], 'This quiz is currently locked by the instructor and cannot be started.') : '',
+    'availability' => $availInfo,
+    'availabilityMessage' => $availNoticeMessage,
+    'serverTimeTs' => time(),
     'isBlocked' => $isBlocked,
     'blockMessage' => $blockMessage,
     'attemptsLeft' => $attemptsLeft,
@@ -1498,11 +1618,12 @@ footer.footer a:hover {
         </div>
 
         <div id="quizLockedNotice" class="notice notice-danger" <?= $isQuizLocked ? '' : 'hidden' ?>><?= htmlspecialchars(__t('quizz.quiz_locked_notice', [], 'This quiz is currently locked by the instructor and cannot be started.')) ?></div>
+        <div id="quizAvailabilityNotice" class="notice notice-danger" <?= $isAvailabilityBlocked ? '' : 'hidden' ?>><?= htmlspecialchars($availNoticeMessage) ?></div>
         <div id="ipNotice" class="notice notice-danger" hidden></div>
         <div id="startError" class="error-text" role="alert"></div>
 
         <div style="margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-          <button type="submit" class="btn btn-primary btn-lg" id="startBtn" <?= ($isQuizLocked || $isBlocked) ? 'disabled' : '' ?>><?= htmlspecialchars(__t('quizz.start_quiz_btn')) ?></button>
+          <button type="submit" class="btn btn-primary btn-lg" id="startBtn" <?= ($isQuizLocked || $isBlocked || $isAvailabilityBlocked) ? 'disabled' : '' ?>><?= htmlspecialchars(__t('quizz.start_quiz_btn')) ?></button>
           <span style="font-size:0.82rem;color:var(--muted)"><?= htmlspecialchars(__t('quizz.auto_finish_hint')) ?></span>
         </div>
 
@@ -1525,6 +1646,9 @@ footer.footer a:hover {
           <div class="rule-row"><span><?= htmlspecialchars(__t('quizz.duration')) ?></span><strong><?= htmlspecialchars($timeText) ?></strong></div>
           <div class="rule-row"><span><?= htmlspecialchars(__t('quizz.points_per_q')) ?></span><strong><?= $cfg['pointsPerQuestion'] ?> <?= htmlspecialchars(__t('quizz.points_unit')) ?></strong></div>
           <div class="rule-row"><span><?= htmlspecialchars(__t('quizz.max_points')) ?></span><strong><?= $maxPoints > 0 ? "{$maxPoints} " . htmlspecialchars(__t('quizz.points_unit')) : '-' ?></strong></div>
+          <?php if ($availRuleText !== '' && ($cfg['showRuleAvailability'] ?? true)): ?>
+          <div class="rule-row"><span><?= htmlspecialchars(__t('quizz.rule_availability', [], 'Availability window')) ?></span><strong><?= htmlspecialchars($availRuleText) ?></strong></div>
+          <?php endif; ?>
           <?php if ($cfg['showRuleQuestionRandomization'] ?? true): ?>
           <div class="rule-row"><span><?= htmlspecialchars(__t('quizz.rule_shuffle_questions')) ?></span><strong><?= $cfg['shuffleQuestions'] ? htmlspecialchars(__t('common.yes')) : htmlspecialchars(__t('common.no')) ?></strong></div>
           <?php endif; ?>
@@ -1746,7 +1870,11 @@ footer.footer a:hover {
     submitting: false,
     attemptToken: '',
     configSource: 'quizz.conf',
-    manualFilesData: {}
+    manualFilesData: {},
+    serverOffsetMs: 0,
+    ipBlocked: false,
+    availabilityBlocked: false,
+    availabilityTimerId: null
   };
   window.__quizState = state;
 
@@ -1764,6 +1892,9 @@ footer.footer a:hover {
     try {
       // Jeśli otrzymaliśmy dane z PHP, użyj ich natychmiast bez opóźnień
       if (window.__SERVER_CONFIG__) {
+        if (typeof window.__SERVER_CONFIG__.serverTimeTs === 'number') {
+          state.serverOffsetMs = (window.__SERVER_CONFIG__.serverTimeTs * 1000) - Date.now();
+        }
         state.cfg = (window.__SERVER_CONFIG__.cfg && window.__SERVER_CONFIG__.cfg.files && window.__SERVER_CONFIG__.cfg.grades)
           ? window.__SERVER_CONFIG__.cfg
           : parseConfig(window.__SERVER_CONFIG__.rawConfig || '');
@@ -1782,9 +1913,17 @@ footer.footer a:hover {
             notice.textContent = window.__SERVER_CONFIG__.blockMessage || I18n.t('quizz.ip_blocked');
             notice.hidden = false;
           }
-          if ($('#startBtn')) $('#startBtn').disabled = true;
+          refreshStartButtonDisabled();
         }
         syncQuizLockUi();
+        syncQuizAvailabilityUi(window.__SERVER_CONFIG__.availability ? {
+          availabilityAllowed: window.__SERVER_CONFIG__.availability.allowed,
+          availabilityStatus: window.__SERVER_CONFIG__.availability.status,
+          availableFrom: window.__SERVER_CONFIG__.availability.availableFrom,
+          availableTo: window.__SERVER_CONFIG__.availability.availableTo,
+          availabilityMessage: window.__SERVER_CONFIG__.availabilityMessage
+        } : null);
+        scheduleAvailabilityTimer();
 
         if ($('#screen-start')) $('#screen-start').hidden = false;
         renderRules();
@@ -1837,6 +1976,120 @@ footer.footer a:hover {
     }
   }
 
+  function parseAvailabilityDateTime(raw) {
+    const clean = String(raw || '').trim();
+    if (!clean) {
+      return { empty: true, valid: true, ts: null, formatted: '' };
+    }
+    let day = 0, month = 0, year = 0, hour = 0, minute = 0, second = 0;
+    let m = clean.match(/^(\d{2})[-.](\d{2})[-.](\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?$/);
+    if (m) {
+      day = parseInt(m[1], 10);
+      month = parseInt(m[2], 10);
+      year = parseInt(m[3], 10);
+      hour = parseInt(m[4], 10);
+      minute = parseInt(m[5], 10);
+      second = m[6] ? parseInt(m[6], 10) : 0;
+    } else {
+      m = clean.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::(\d{2}))?$/);
+      if (!m) {
+        return { empty: false, valid: false, ts: null, formatted: '' };
+      }
+      year = parseInt(m[1], 10);
+      month = parseInt(m[2], 10);
+      day = parseInt(m[3], 10);
+      hour = parseInt(m[4], 10);
+      minute = parseInt(m[5], 10);
+      second = m[6] ? parseInt(m[6], 10) : 0;
+    }
+    if (year < 1970 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31 || hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59) {
+      return { empty: false, valid: false, ts: null, formatted: '' };
+    }
+    const dt = new Date(year, month - 1, day, hour, minute, second, 0);
+    if (
+      isNaN(dt.getTime())
+      || dt.getFullYear() !== year
+      || dt.getMonth() !== month - 1
+      || dt.getDate() !== day
+      || dt.getHours() !== hour
+      || dt.getMinutes() !== minute
+    ) {
+      return { empty: false, valid: false, ts: null, formatted: '' };
+    }
+    const pad = (n) => String(n).padStart(2, '0');
+    return {
+      empty: false,
+      valid: true,
+      ts: dt.getTime(),
+      formatted: `${pad(day)}-${pad(month)}-${year} ${pad(hour)}:${pad(minute)}`
+    };
+  }
+
+  function evaluateQuizAvailability(cfg, nowMsOverride = null) {
+    const nowMs = (typeof nowMsOverride === 'number') ? nowMsOverride : (Date.now() + (state.serverOffsetMs || 0));
+    const fromRaw = (cfg && (cfg.availableFromRaw !== undefined ? cfg.availableFromRaw : cfg.availableFrom)) || '';
+    const toRaw = (cfg && (cfg.availableToRaw !== undefined ? cfg.availableToRaw : cfg.availableTo)) || '';
+    const f = parseAvailabilityDateTime(fromRaw);
+    const t = parseAvailabilityDateTime(toRaw);
+    const availableFrom = f.valid ? f.formatted : '';
+    const availableTo = t.valid ? t.formatted : '';
+
+    if (!f.valid || !t.valid) {
+      return { allowed: false, status: 'invalid_format', availableFrom, availableTo, fromTs: null, toTs: null };
+    }
+    if (f.ts !== null && t.ts !== null && f.ts >= t.ts) {
+      return { allowed: false, status: 'invalid_range', availableFrom, availableTo, fromTs: f.ts, toTs: t.ts };
+    }
+    if (f.ts !== null && nowMs < f.ts) {
+      return { allowed: false, status: 'not_started', availableFrom, availableTo, fromTs: f.ts, toTs: t.ts };
+    }
+    if (t.ts !== null && nowMs >= t.ts) {
+      return { allowed: false, status: 'expired', availableFrom, availableTo, fromTs: f.ts, toTs: t.ts };
+    }
+    return { allowed: true, status: 'open', availableFrom, availableTo, fromTs: f.ts, toTs: t.ts };
+  }
+
+  function formatAvailabilityRuleText(cfg) {
+    const f = parseAvailabilityDateTime((cfg && (cfg.availableFromRaw !== undefined ? cfg.availableFromRaw : cfg.availableFrom)) || '');
+    const t = parseAvailabilityDateTime((cfg && (cfg.availableToRaw !== undefined ? cfg.availableToRaw : cfg.availableTo)) || '');
+    const fromStr = (f.valid && !f.empty) ? f.formatted : '';
+    const toStr = (t.valid && !t.empty) ? t.formatted : '';
+    if (fromStr && toStr) {
+      return I18n.t('quizz.availability_from_to', { from: fromStr, to: toStr }, `${fromStr} to ${toStr}`);
+    }
+    if (fromStr) {
+      return I18n.t('quizz.availability_from_only', { from: fromStr }, `From ${fromStr}`);
+    }
+    if (toStr) {
+      return I18n.t('quizz.availability_to_only', { to: toStr }, `Until ${toStr}`);
+    }
+    return '';
+  }
+
+  function formatAvailabilityNoticeText(avail) {
+    if (!avail || avail.allowed) return '';
+    const from = avail.availableFrom || '';
+    const to = avail.availableTo || '';
+    if (avail.status === 'not_started') {
+      if (from && to) {
+        return I18n.t('quizz.availability_not_started_range', { from, to }, `This quiz is not available yet. Available from ${from} to ${to}.`);
+      }
+      return I18n.t('quizz.availability_not_started', { from }, `This quiz is not available yet. Available from ${from}.`);
+    }
+    if (avail.status === 'expired') {
+      return I18n.t('quizz.availability_expired', { to, from }, `The availability window for this quiz has ended (available until ${to}).`);
+    }
+    return I18n.t('quizz.availability_invalid', null, 'The quiz availability schedule is configured incorrectly. Contact the instructor.');
+  }
+
+  function refreshStartButtonDisabled() {
+    const isLocked = Boolean((state.cfg && state.cfg.quizLocked) || (window.__SERVER_CONFIG__ && window.__SERVER_CONFIG__.isQuizLocked && !state.cfg));
+    const startBtn = $('#startBtn');
+    if (startBtn) {
+      startBtn.disabled = Boolean(isLocked || state.ipBlocked || state.availabilityBlocked);
+    }
+  }
+
   function syncQuizLockUi(msg) {
     const isLocked = Boolean((state.cfg && state.cfg.quizLocked) || (window.__SERVER_CONFIG__ && window.__SERVER_CONFIG__.isQuizLocked && !state.cfg));
     const lockNotice = $('#quizLockedNotice');
@@ -1844,11 +2097,64 @@ footer.footer a:hover {
       lockNotice.textContent = msg || I18n.t('quizz.quiz_locked_notice', null, 'This quiz is currently locked by the instructor and cannot be started.');
       lockNotice.hidden = !isLocked;
     }
-    const startBtn = $('#startBtn');
-    if (startBtn) {
-      startBtn.disabled = Boolean(isLocked || state.ipBlocked);
-    }
+    refreshStartButtonDisabled();
     return isLocked;
+  }
+
+  function syncQuizAvailabilityUi(serverData = null) {
+    let avail = state.cfg ? evaluateQuizAvailability(state.cfg) : { allowed: true, status: 'open', availableFrom: '', availableTo: '' };
+    let msg = '';
+    if (serverData && typeof serverData.availabilityAllowed === 'boolean') {
+      avail = {
+        allowed: serverData.availabilityAllowed,
+        status: serverData.availabilityStatus || (serverData.availabilityAllowed ? 'open' : 'expired'),
+        availableFrom: serverData.availableFrom || avail.availableFrom || '',
+        availableTo: serverData.availableTo || avail.availableTo || '',
+        fromTs: avail.fromTs || null,
+        toTs: avail.toTs || null
+      };
+      msg = serverData.availabilityMessage || serverData.error || '';
+    }
+    if (!avail.allowed && !msg) {
+      msg = formatAvailabilityNoticeText(avail);
+    }
+    state.availabilityBlocked = !avail.allowed;
+    const notice = $('#quizAvailabilityNotice');
+    if (notice) {
+      notice.textContent = avail.allowed ? '' : msg;
+      notice.hidden = avail.allowed;
+    }
+    refreshStartButtonDisabled();
+    return avail;
+  }
+
+  function scheduleAvailabilityTimer() {
+    if (state.availabilityTimerId) {
+      clearTimeout(state.availabilityTimerId);
+      state.availabilityTimerId = null;
+    }
+    if (!state.cfg || ($('#screen-start') && $('#screen-start').hidden)) {
+      return;
+    }
+    const avail = evaluateQuizAvailability(state.cfg);
+    const nowMs = Date.now() + (state.serverOffsetMs || 0);
+    let nextEdgeMs = null;
+    if (avail.status === 'not_started' && avail.fromTs !== null) {
+      nextEdgeMs = avail.fromTs - nowMs;
+    } else if (avail.status === 'open' && avail.toTs !== null) {
+      nextEdgeMs = avail.toTs - nowMs;
+    }
+    if (nextEdgeMs !== null && nextEdgeMs > 0) {
+      const delay = Math.min(Math.max(250, nextEdgeMs + 250), 2147483000);
+      state.availabilityTimerId = setTimeout(async () => {
+        if ($('#screen-start') && $('#screen-start').hidden) return;
+        syncQuizAvailabilityUi();
+        if (location.protocol !== 'file:') {
+          await checkIpAccess();
+        }
+        scheduleAvailabilityTimer();
+      }, delay);
+    }
   }
 
   function updateUiWithConfig() {
@@ -1916,6 +2222,8 @@ footer.footer a:hover {
       langWrap.style.display = allowLang ? '' : 'none';
     }
     syncQuizLockUi();
+    syncQuizAvailabilityUi();
+    scheduleAvailabilityTimer();
   }
 
   async function setupStudentConfigSelector() {
@@ -1945,7 +2253,10 @@ footer.footer a:hover {
           const isSelected = (c.filename === state.configSource);
           const qCount = c.questionCount > 0 ? ` (${I18n.t('quizz.questions_unit', {count: c.questionCount})})` : '';
           const lockedTag = c.quizLocked ? ` [${I18n.t('quizz.locked_badge', null, 'LOCKED')}]` : '';
-          return `<option value="${escapeHtml(c.filename)}" ${isSelected ? 'selected' : ''}>${escapeHtml(c.subject || c.title || c.filename)}${qCount}${escapeHtml(lockedTag)}</option>`;
+          const availTag = (!c.quizLocked && c.availabilityStatus === 'not_started')
+            ? ` [${I18n.t('quizz.scheduled_badge', null, 'SCHEDULED')}]`
+            : ((!c.quizLocked && c.availabilityStatus === 'expired') ? ` [${I18n.t('quizz.ended_badge', null, 'ENDED')}]` : '');
+          return `<option value="${escapeHtml(c.filename)}" ${isSelected ? 'selected' : ''}>${escapeHtml(c.subject || c.title || c.filename)}${qCount}${escapeHtml(lockedTag || availTag)}</option>`;
         }).join('');
 
         if (btn && !btn.dataset.bound) {
@@ -1957,8 +2268,11 @@ footer.footer a:hover {
             btn.textContent = I18n.t('quizz.loading', null, 'Loading...');
             try {
               state.ipBlocked = false;
+              state.availabilityBlocked = false;
               const ipNotice = $('#ipNotice');
               if (ipNotice) ipNotice.hidden = true;
+              const startErr = $('#startError');
+              if (startErr) startErr.textContent = '';
               const text = await loadConfigText(chosen);
               state.cfg = parseConfig(text);
               state.configSource = chosen;
@@ -2148,6 +2462,10 @@ LAB8_90_30_pytania_proste.json = 2
       hasExplicitSubject: false,
       maintenanceMode: false,
       quizLocked: false,
+      availableFrom: '',
+      availableTo: '',
+      availableFromRaw: '',
+      availableToRaw: '',
       maintenanceImage: 'UnderConstruction.png',
       allowStudentSelectConfig: false,
       showDescription: false,
@@ -2172,6 +2490,7 @@ LAB8_90_30_pytania_proste.json = 2
       showRuleIpLimit: true,
       showRuleIndexLimit: true,
       showRuleGradeScale: true,
+      showRuleAvailability: true,
       files: {},
       open_files: {},
       modules: {},
@@ -2231,11 +2550,22 @@ LAB8_90_30_pytania_proste.json = 2
         if (lk === 'show_rule_ip_limit') res.showRuleIpLimit = /^(1|true|yes|tak|on|y)$/i.test(val);
         if (lk === 'show_rule_index_limit') res.showRuleIndexLimit = /^(1|true|yes|tak|on|y)$/i.test(val);
         if (lk === 'show_rule_grade_scale') res.showRuleGradeScale = /^(1|true|yes|tak|on|y)$/i.test(val);
+        if (lk === 'show_rule_availability') res.showRuleAvailability = /^(1|true|yes|tak|on|y)$/i.test(val);
         if (lk === 'maintenance_mode' || lk === 'maintenance' || lk === 'maintance_mode') {
           res.maintenanceMode = /^(1|true|yes|tak|y|on|aktywny|włączony)$/i.test(val);
         }
         if (lk === 'quiz_locked' || lk === 'test_locked' || lk === 'locked') {
           res.quizLocked = /^(1|true|yes|tak|y|on|aktywny|włączony)$/i.test(val);
+        }
+        if (lk === 'available_from' || lk === 'availability_from' || lk === 'date_from' || lk === 'start_date' || lk === 'valid_from') {
+          res.availableFromRaw = val;
+          const p = parseAvailabilityDateTime(val);
+          res.availableFrom = (p.valid && !p.empty) ? p.formatted : '';
+        }
+        if (lk === 'available_to' || lk === 'available_until' || lk === 'availability_to' || lk === 'date_to' || lk === 'end_date' || lk === 'valid_to' || lk === 'valid_until') {
+          res.availableToRaw = val;
+          const p = parseAvailabilityDateTime(val);
+          res.availableTo = (p.valid && !p.empty) ? p.formatted : '';
         }
         if (lk === 'maintenance_image' || lk === 'maintenance_img' || lk === 'maintance_image') {
           res.maintenanceImage = val;
@@ -2315,6 +2645,10 @@ LAB8_90_30_pytania_proste.json = 2
     if (cfg.showRuleTestDataset !== false) {
       rows.push([I18n.t('quizz.student_dataset_label', null, 'Test Dataset'), state.configSource || 'quizz.conf']);
     }
+    const availRule = formatAvailabilityRuleText(cfg);
+    if (availRule && cfg.showRuleAvailability !== false) {
+      rows.push([I18n.t('quizz.rule_availability', null, 'Availability window'), availRule]);
+    }
     rows.push(
       [I18n.t('quizz.rule_questions_count', null, 'Questions count'), I18n.t('quizz.questions_unit', {count: totalQuestions})],
       [I18n.t('quizz.rule_duration', null, 'Time limit'), timeText],
@@ -2383,6 +2717,9 @@ LAB8_90_30_pytania_proste.json = 2
             continue;
           }
           const data = await res.json();
+          if (data && typeof data.serverTimeTs === 'number') {
+            state.serverOffsetMs = (data.serverTimeTs * 1000) - Date.now();
+          }
           if (data && (data.maintenance || data.maintenanceMode)) {
             showMaintenanceScreen(data.message, data.maintenanceImage);
             return data;
@@ -2391,6 +2728,10 @@ LAB8_90_30_pytania_proste.json = 2
             if (!state.cfg) state.cfg = {};
             state.cfg.quizLocked = true;
             syncQuizLockUi(data.quizLockedMessage);
+          }
+          if (data && typeof data.availabilityAllowed === 'boolean') {
+            syncQuizAvailabilityUi(data);
+            scheduleAvailabilityTimer();
           }
           if (data && data.blocked) {
             state.ipBlocked = true;
@@ -2401,7 +2742,7 @@ LAB8_90_30_pytania_proste.json = 2
               const attempts = data.attempts !== undefined ? data.attempts : maxAtt;
               notice.textContent = I18n.t('quizz.ip_attempts_used', {attempts: attempts, max: maxAtt, ip: data.ip || ''});
             }
-            if ($('#startBtn')) $('#startBtn').disabled = true;
+            refreshStartButtonDisabled();
             return data;
           }
           return data;
@@ -2594,6 +2935,15 @@ LAB8_90_30_pytania_proste.json = 2
       return;
     }
 
+    if (state.cfg) {
+      const availNow = evaluateQuizAvailability(state.cfg);
+      if (!availNow.allowed) {
+        syncQuizAvailabilityUi();
+        $('#startError').textContent = formatAvailabilityNoticeText(availNow);
+        return;
+      }
+    }
+
     $('#startBtn').disabled = true;
     $('#startBtn').textContent = I18n.t('quizz.preparing_questions');
 
@@ -2651,6 +3001,20 @@ LAB8_90_30_pytania_proste.json = 2
         state.errorShown = true;
         if (state.cfg) state.cfg.quizLocked = true;
         syncQuizLockUi(errMsg);
+        $('#startError').textContent = errMsg;
+      } else if (data && data.availabilityBlocked) {
+        state.errorShown = true;
+        if (typeof data.serverTimeTs === 'number') {
+          state.serverOffsetMs = (data.serverTimeTs * 1000) - Date.now();
+        }
+        syncQuizAvailabilityUi({
+          availabilityAllowed: false,
+          availabilityStatus: data.availabilityStatus || 'expired',
+          availableFrom: data.availableFrom || '',
+          availableTo: data.availableTo || '',
+          availabilityMessage: errMsg
+        });
+        scheduleAvailabilityTimer();
         $('#startError').textContent = errMsg;
       } else if (data && (data.ipBlocked || data.studentBlocked)) {
         state.errorShown = true;
@@ -3077,6 +3441,10 @@ LAB8_90_30_pytania_proste.json = 2
   }
 
   function startQuizSession() {
+    if (state.availabilityTimerId) {
+      clearTimeout(state.availabilityTimerId);
+      state.availabilityTimerId = null;
+    }
     state.sessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
     state.startedAt = Date.now();
     state.timeLimitSeconds = state.cfg.timeMinutes > 0 ? state.cfg.timeMinutes * 60 : 0;
@@ -3856,6 +4224,10 @@ LAB8_90_30_pytania_proste.json = 2
 
   function resumeSession() {
     try {
+      if (state.availabilityTimerId) {
+        clearTimeout(state.availabilityTimerId);
+        state.availabilityTimerId = null;
+      }
       const raw = sessionStorage.getItem(SESSION_KEY);
       if (!raw) return;
       const data = JSON.parse(raw);

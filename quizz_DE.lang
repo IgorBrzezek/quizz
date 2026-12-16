@@ -235,7 +235,17 @@
     "title": "Kontrollquiz - Version {version}",
     "default_builtin_config": "integrierter Standard",
     "quiz_locked_notice": "Dieses Quiz ist derzeit von der Lehrkraft gesperrt und kann nicht gestartet werden.",
-    "locked_badge": "GESPERRT"
+    "locked_badge": "GESPERRT",
+    "rule_availability": "Verfügbarkeitsfenster",
+    "availability_from_to": "{from} bis {to}",
+    "availability_from_only": "Ab {from}",
+    "availability_to_only": "Bis {to}",
+    "availability_not_started": "Dieses Quiz ist noch nicht verfügbar. Verfügbar ab {from}.",
+    "availability_not_started_range": "Dieses Quiz ist noch nicht verfügbar. Verfügbar von {from} bis {to}.",
+    "availability_expired": "Das Verfügbarkeitsfenster für dieses Quiz ist abgelaufen (verfügbar bis {to}).",
+    "availability_invalid": "Der Zeitplan für dieses Quiz ist fehlerhaft konfiguriert. Wenden Sie sich an die Lehrkraft.",
+    "scheduled_badge": "GEPLANT",
+    "ended_badge": "BEENDET"
   },
   "configurator": {
     "hero_title": "Testeinstellungen und Fragenbank",
@@ -629,7 +639,24 @@
     "quiz_locked_title": "Dieses Quiz sperren (ON / OFF)",
     "quiz_locked_hint": "Verhindert den Start dieses bestimmten Quiz, selbst wenn ein Studierender das Passwort kennt. Wird unabhängig vom globalen Wartungsmodus in der .conf-Datei gespeichert (quiz_locked = on / off).",
     "lock_state_on": "ON",
-    "lock_state_off": "OFF"
+    "lock_state_off": "OFF",
+    "availability_window_title": "Verfügbarkeitsfenster des Quiz (Startdatum und -zeit)",
+    "availability_window_hint": "Optionaler Zeitraum (TT-MM-JJJJ HH:MM, Serverzeit), in dem Studierende das Quiz starten können. Ein vor dem Endtermin begonnener Versuch läuft über das volle Zeitlimit weiter.",
+    "available_from_label": "Verfügbar ab (TT-MM-JJJJ HH:MM)",
+    "available_to_label": "Verfügbar bis (TT-MM-JJJJ HH:MM)",
+    "available_from_hint": "Frühestes Datum und früheste Uhrzeit zum Starten des Quiz. Leer lassen für keine Startbegrenzung.",
+    "available_to_hint": "Spätestes Datum und späteste Uhrzeit zum Starten des Quiz. Leer lassen für keine Endbegrenzung.",
+    "availability_clear_btn": "Leeren",
+    "availability_picker_title": "Datum und Uhrzeit auswählen",
+    "availability_badge_always": "Immer verfügbar",
+    "availability_badge_scheduled": "Geplant",
+    "availability_badge_active": "Jetzt geöffnet",
+    "availability_badge_ended": "Beendet",
+    "availability_badge_invalid": "Ungültiges Datum/Zeitfenster",
+    "show_rule_availability_title": "Verfügbarkeitsfenster",
+    "err_invalid_available_from": "Ungültiges Datum/Uhrzeit für 'Verfügbar ab'. Verwenden Sie das Format TT-MM-JJJJ HH:MM.",
+    "err_invalid_available_to": "Ungültiges Datum/Uhrzeit für 'Verfügbar bis'. Verwenden Sie das Format TT-MM-JJJJ HH:MM.",
+    "err_available_range": "'Verfügbar ab' muss vor 'Verfügbar bis' liegen."
   },
   "editor": {
     "brand_title": "Fragenbank-Editor",
@@ -1750,7 +1777,13 @@
     "quiz_session_invalid_data": "Ungültige Daten der Quiz-Sitzung.",
     "quiz_ip_mismatch": "Die Quiz-Sitzung wurde von einer anderen IP-Adresse gestartet.",
     "quiz_student_mismatch": "Die Studentendaten stimmen nicht mit der gestarteten Sitzung überein.",
-    "quiz_locked": "Dieses Quiz ist derzeit von der Lehrkraft gesperrt und kann nicht gestartet werden."
+    "quiz_locked": "Dieses Quiz ist derzeit von der Lehrkraft gesperrt und kann nicht gestartet werden.",
+    "quiz_not_available_yet": "Dieses Quiz ist noch nicht verfügbar. Verfügbar ab {from}.",
+    "quiz_availability_ended": "Das Verfügbarkeitsfenster für dieses Quiz ist abgelaufen (verfügbar bis {to}).",
+    "quiz_availability_invalid": "Der Zeitplan für dieses Quiz ist fehlerhaft konfiguriert. Wenden Sie sich an die Lehrkraft.",
+    "conf_val_invalid_available_from": "Ungültiger Wert für 'available_from' (erwartet DD-MM-YYYY HH:MM).",
+    "conf_val_invalid_available_to": "Ungültiger Wert für 'available_to' (erwartet DD-MM-YYYY HH:MM).",
+    "conf_val_available_range": "'available_from' muss vor 'available_to' liegen."
   },
   "login": {
     "page_title": "Administrationsbereich - Anmeldung",

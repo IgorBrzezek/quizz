@@ -449,6 +449,10 @@ function read_config($confIdentifier = ''): array
     $maxAttempts = 1;
     $maint = false;
     $quizLocked = false;
+    $availableFrom = '';
+    $availableTo = '';
+    $availableFromRaw = '';
+    $availableToRaw = '';
     $maintImg = 'UnderConstruction.png';
     $statsLogging = [
         'save_student_name' => true,
@@ -488,6 +492,10 @@ function read_config($confIdentifier = ''): array
             'max_attempts_per_ip' => 1,
             'maintenance_mode' => false,
             'quiz_locked' => false,
+            'available_from' => '',
+            'available_to' => '',
+            'availableFromRaw' => '',
+            'availableToRaw' => '',
             'maintenance_image' => 'UnderConstruction.png',
             'stats_logging' => $statsLogging
         ];
@@ -525,6 +533,12 @@ function read_config($confIdentifier = ''): array
                 $maint = $valBool;
             } elseif (in_array($k, ['quiz_locked', 'test_locked', 'locked'], true)) {
                 $quizLocked = $valBool;
+            } elseif (in_array($k, ['available_from', 'availability_from', 'date_from', 'start_date', 'valid_from'], true)) {
+                $availableFromRaw = $valClean;
+                $availableFrom = $valClean;
+            } elseif (in_array($k, ['available_to', 'available_until', 'availability_to', 'date_to', 'end_date', 'valid_to', 'valid_until'], true)) {
+                $availableToRaw = $valClean;
+                $availableTo = $valClean;
             } elseif ($k === 'uppercase_student_name' || $k === 'uppercase_name' || $k === 'student_name_uppercase') {
                 $uppercaseStudentName = $valBool;
             } elseif (in_array($k, ['maintenance_image', 'maintenance_img', 'maintance_image'], true)) {
@@ -540,6 +554,10 @@ function read_config($confIdentifier = ''): array
         'max_attempts_per_ip' => $maxAttempts,
         'maintenance_mode' => $maint,
         'quiz_locked' => $quizLocked,
+        'available_from' => $availableFrom,
+        'available_to' => $availableTo,
+        'availableFromRaw' => $availableFromRaw,
+        'availableToRaw' => $availableToRaw,
         'maintenance_image' => $maintImg,
         'stats_logging' => $statsLogging
     ];
@@ -884,6 +902,8 @@ function access_payload(string $ip, array $config, array $registry, string $stud
     $maintenance = (bool) $globalMaint['maintenance'];
     $quizLocked = (bool) ($config['quiz_locked'] ?? false);
     $quizLockedMsg = $quizLocked ? __t('api.quiz_locked', [], 'This quiz is currently locked by the instructor and cannot be started.') : null;
+    $avail = qe_check_availability($config);
+    $availMsg = !$avail['allowed'] ? qe_availability_error_message($avail) : null;
     $maintImage = $globalMaint['image'] ?: 'UnderConstruction.png';
     $attempts = $entry ? (int) ($entry['attempts'] ?? 0) : 0;
     $blocked = $blockEnabled && $attempts >= $maxAttempts;
@@ -943,8 +963,14 @@ function access_payload(string $ip, array $config, array $registry, string $stud
         'maintenanceImage' => $maintImage,
         'quizLocked' => $quizLocked,
         'quizLockedMessage' => $quizLockedMsg,
-        'allowed' => !$blocked && !$studentBlocked && !$maintenance && !$quizLocked,
+        'availabilityAllowed' => $avail['allowed'],
+        'availabilityStatus' => $avail['status'],
+        'availableFrom' => $avail['availableFrom'],
+        'availableTo' => $avail['availableTo'],
+        'availabilityMessage' => $availMsg,
+        'allowed' => !$blocked && !$studentBlocked && !$maintenance && !$quizLocked && $avail['allowed'],
         'serverTime' => date('Y-m-d H:i:s'),
+        'serverTimeTs' => $avail['serverTimeTs'],
         'attempts' => $attempts,
     ];
 
@@ -2440,6 +2466,8 @@ if ($method === 'GET') {
             $allowStudent = false;
             $maint = false;
             $quizLocked = false;
+            $availableFromRaw = '';
+            $availableToRaw = '';
             $maintImg = 'UnderConstruction.png';
             $qCount = 0;
             $totalQuestions = 0;
@@ -2476,6 +2504,10 @@ if ($method === 'GET') {
                         $maint = in_array(strtolower($vl), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
                     } elseif (in_array($kl, ['quiz_locked', 'test_locked', 'locked'], true)) {
                         $quizLocked = in_array(strtolower($vl), ['1', 'true', 'yes', 'tak', 'on', 'y'], true);
+                    } elseif (in_array($kl, ['available_from', 'availability_from', 'date_from', 'start_date', 'valid_from'], true)) {
+                        $availableFromRaw = $vl;
+                    } elseif (in_array($kl, ['available_to', 'available_until', 'availability_to', 'date_to', 'end_date', 'valid_to', 'valid_until'], true)) {
+                        $availableToRaw = $vl;
                     } elseif (in_array($kl, ['maintenance_image', 'maintenance_img', 'maintance_image'])) {
                         $maintImg = $vl;
                     }
@@ -2511,6 +2543,7 @@ if ($method === 'GET') {
             }
 
             $effectiveQCount = $qCount > 0 ? $qCount : $moduleQCount;
+            $availInfo = qe_check_availability(['availableFromRaw' => $availableFromRaw, 'availableToRaw' => $availableToRaw]);
             $configs[] = [
                 'filename' => $base,
                 'subject' => $subject,
@@ -2519,6 +2552,10 @@ if ($method === 'GET') {
                 'allowStudentSelectConfig' => $allowStudent,
                 'maintenanceMode' => $maint,
                 'quizLocked' => $quizLocked,
+                'availableFrom' => $availInfo['availableFrom'],
+                'availableTo' => $availInfo['availableTo'],
+                'availabilityStatus' => $availInfo['status'],
+                'availabilityAllowed' => $availInfo['allowed'],
                 'maintenanceImage' => $maintImg,
                 'questionCount' => $effectiveQCount,
                 'totalQuestions' => $totalQuestions > 0 ? $totalQuestions : $effectiveQCount,
@@ -2704,6 +2741,18 @@ if ($method === 'POST') {
                 'ok' => false,
                 'error' => __t('api.quiz_locked', [], 'This quiz is currently locked by the instructor and cannot be started.'),
                 'quizLocked' => true,
+            ], 403);
+        }
+        $availCheck = qe_check_availability($cfg);
+        if (!$availCheck['allowed']) {
+            respond([
+                'ok' => false,
+                'error' => qe_availability_error_message($availCheck),
+                'availabilityBlocked' => true,
+                'availabilityStatus' => $availCheck['status'],
+                'availableFrom' => $availCheck['availableFrom'],
+                'availableTo' => $availCheck['availableTo'],
+                'serverTimeTs' => $availCheck['serverTimeTs'],
             ], 403);
         }
 
@@ -3584,6 +3633,8 @@ if ($method === 'POST') {
         $titleVal = '';
         $ptsPerQ = null;
         $timeMin = null;
+        $availFromVal = '';
+        $availToVal = '';
         foreach (preg_split('/\r\n|\r|\n/', $configText) ?: [] as $line) {
             $line = trim($line);
             if (!$line || str_starts_with($line, '#') || str_starts_with($line, ';')) continue;
@@ -3603,6 +3654,10 @@ if ($method === 'POST') {
                     $timeMin = (int)$vl;
                 } elseif ($kl === 'points_per_question') {
                     $ptsPerQ = (float)$vl;
+                } elseif (in_array($kl, ['available_from', 'availability_from', 'date_from', 'start_date', 'valid_from'], true)) {
+                    $availFromVal = $vl;
+                } elseif (in_array($kl, ['available_to', 'available_until', 'availability_to', 'date_to', 'end_date', 'valid_to', 'valid_until'], true)) {
+                    $availToVal = $vl;
                 }
             }
         }
@@ -3617,6 +3672,9 @@ if ($method === 'POST') {
             }
             if ($ptsPerQ !== null && $ptsPerQ <= 0) {
                 $valErrors[] = __t('api.conf_val_pts_gt_zero');
+            }
+            foreach (qe_validate_availability_strings($availFromVal, $availToVal) as $avErr) {
+                $valErrors[] = $avErr;
             }
         }
         if (!$hasGrades) {

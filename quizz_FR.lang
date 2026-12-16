@@ -235,7 +235,17 @@
     "title": "Quiz de contrôle - version {version}",
     "default_builtin_config": "configuration intégrée par défaut",
     "quiz_locked_notice": "Ce quiz est actuellement verrouillé par l'enseignant et ne peut pas être démarré.",
-    "locked_badge": "VERROUILLÉ"
+    "locked_badge": "VERROUILLÉ",
+    "rule_availability": "Plage de disponibilité",
+    "availability_from_to": "du {from} au {to}",
+    "availability_from_only": "À partir du {from}",
+    "availability_to_only": "Jusqu'au {to}",
+    "availability_not_started": "Ce quiz n'est pas encore disponible. Disponible à partir du {from}.",
+    "availability_not_started_range": "Ce quiz n'est pas encore disponible. Disponible du {from} au {to}.",
+    "availability_expired": "La période de disponibilité de ce quiz est terminée (disponible jusqu'au {to}).",
+    "availability_invalid": "Le calendrier de disponibilité du quiz est mal configuré. Contactez l'enseignant.",
+    "scheduled_badge": "PLANIFIÉ",
+    "ended_badge": "TERMINÉ"
   },
   "configurator": {
     "hero_title": "Paramètres du test et banque de questions",
@@ -629,7 +639,24 @@
     "quiz_locked_title": "Verrouiller ce quiz (ON / OFF)",
     "quiz_locked_hint": "Empêche le lancement de ce quiz spécifique même si l'étudiant connaît le mot de passe. Enregistré dans le fichier .conf indépendamment du mode maintenance global (quiz_locked = on / off).",
     "lock_state_on": "ON",
-    "lock_state_off": "OFF"
+    "lock_state_off": "OFF",
+    "availability_window_title": "Plage de disponibilité du quiz (date et heure de début)",
+    "availability_window_hint": "Période facultative (JJ-MM-AAAA HH:MM, heure du serveur) pendant laquelle les étudiants peuvent démarrer le quiz. Une tentative commencée avant la fin reste active pour toute sa durée.",
+    "available_from_label": "Disponible à partir du (JJ-MM-AAAA HH:MM)",
+    "available_to_label": "Disponible jusqu'au (JJ-MM-AAAA HH:MM)",
+    "available_from_hint": "Date et heure les plus tôt pour démarrer le quiz. Laisser vide pour aucune limite de début.",
+    "available_to_hint": "Date et heure limites pour démarrer le quiz. Laisser vide pour aucune limite de fin.",
+    "availability_clear_btn": "Effacer",
+    "availability_picker_title": "Choisir la date et l'heure",
+    "availability_badge_always": "Toujours disponible",
+    "availability_badge_scheduled": "Planifié",
+    "availability_badge_active": "Ouvert maintenant",
+    "availability_badge_ended": "Terminé",
+    "availability_badge_invalid": "Date ou plage invalide",
+    "show_rule_availability_title": "Plage de disponibilité",
+    "err_invalid_available_from": "Date/heure 'Disponible à partir du' invalide. Utilisez le format JJ-MM-AAAA HH:MM.",
+    "err_invalid_available_to": "Date/heure 'Disponible jusqu'au' invalide. Utilisez le format JJ-MM-AAAA HH:MM.",
+    "err_available_range": "La date 'Disponible à partir du' doit être antérieure à 'Disponible jusqu'au'."
   },
   "editor": {
     "brand_title": "Éditeur de base de questions",
@@ -1750,7 +1777,13 @@
     "quiz_session_invalid_data": "Données de session de quiz invalides.",
     "quiz_ip_mismatch": "La session de quiz a été démarrée depuis une autre adresse IP.",
     "quiz_student_mismatch": "Les données de l'étudiant ne correspondent pas à la session démarrée.",
-    "quiz_locked": "Ce quiz est actuellement verrouillé par l'enseignant et ne peut pas être démarré."
+    "quiz_locked": "Ce quiz est actuellement verrouillé par l'enseignant et ne peut pas être démarré.",
+    "quiz_not_available_yet": "Ce quiz n'est pas encore disponible. Disponible à partir du {from}.",
+    "quiz_availability_ended": "La période de disponibilité de ce quiz est terminée (disponible jusqu'au {to}).",
+    "quiz_availability_invalid": "Le calendrier de disponibilité du quiz est mal configuré. Contactez l'enseignant.",
+    "conf_val_invalid_available_from": "Valeur 'available_from' invalide (format attendu : DD-MM-YYYY HH:MM).",
+    "conf_val_invalid_available_to": "Valeur 'available_to' invalide (format attendu : DD-MM-YYYY HH:MM).",
+    "conf_val_available_range": "'available_from' doit être antérieur à 'available_to'."
   },
   "login": {
     "page_title": "Panneau d'administration - connexion",

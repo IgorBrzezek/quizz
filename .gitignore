@@ -60,6 +60,7 @@ form/form_ip_registry.json
 tests/*
 !tests/.htaccess
 !tests/test_config_save.php
+!tests/test_availability.php
 
 # ------------------------------------------------------------------------------
 # Question banks, caches and manifests (keep only .htaccess and example JSONs)

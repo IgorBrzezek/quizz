@@ -52,6 +52,198 @@ if (!function_exists('qe_shuffle')) {
         return $items;
     }
 }
+if (!function_exists('qe_parse_availability_datetime')) {
+    /**
+     * Parses a quiz availability boundary (primarily DD-MM-YYYY HH:MM) in server local time.
+     *
+     * Returns ['empty' => bool, 'valid' => bool, 'ts' => ?int, 'formatted' => string, 'raw' => string].
+     */
+    function qe_parse_availability_datetime(string $raw): array
+    {
+        $clean = trim($raw);
+        if ($clean === '') {
+            return [
+                'empty' => true,
+                'valid' => true,
+                'ts' => null,
+                'formatted' => '',
+                'raw' => '',
+            ];
+        }
+
+        $day = 0;
+        $month = 0;
+        $year = 0;
+        $hour = 0;
+        $minute = 0;
+        $second = 0;
+        $matched = false;
+
+        if (preg_match('/^(\d{2})[-.](\d{2})[-.](\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?$/', $clean, $m)) {
+            $day = (int)$m[1];
+            $month = (int)$m[2];
+            $year = (int)$m[3];
+            $hour = (int)$m[4];
+            $minute = (int)$m[5];
+            $second = isset($m[6]) ? (int)$m[6] : 0;
+            $matched = true;
+        } elseif (preg_match('/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::(\d{2}))?$/', $clean, $m)) {
+            $year = (int)$m[1];
+            $month = (int)$m[2];
+            $day = (int)$m[3];
+            $hour = (int)$m[4];
+            $minute = (int)$m[5];
+            $second = isset($m[6]) ? (int)$m[6] : 0;
+            $matched = true;
+        }
+
+        if (
+            !$matched
+            || $year < 1970 || $year > 2100
+            || !checkdate($month, $day, $year)
+            || $hour < 0 || $hour > 23
+            || $minute < 0 || $minute > 59
+            || $second < 0 || $second > 59
+        ) {
+            return [
+                'empty' => false,
+                'valid' => false,
+                'ts' => null,
+                'formatted' => '',
+                'raw' => $clean,
+            ];
+        }
+
+        $dtStr = sprintf('%04d-%02d-%02d %02d:%02d:%02d', $year, $month, $day, $hour, $minute, $second);
+        $dt = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $dtStr);
+        if (!$dt) {
+            return [
+                'empty' => false,
+                'valid' => false,
+                'ts' => null,
+                'formatted' => '',
+                'raw' => $clean,
+            ];
+        }
+
+        return [
+            'empty' => false,
+            'valid' => true,
+            'ts' => $dt->getTimestamp(),
+            'formatted' => $dt->format('d-m-Y H:i'),
+            'raw' => $clean,
+        ];
+    }
+}
+if (!function_exists('qe_validate_availability_strings')) {
+    /**
+     * Validates a pair of availability date/time strings for saving a quiz config.
+     *
+     * Returns list of localized error messages (empty when valid).
+     */
+    function qe_validate_availability_strings(string $fromRaw, string $toRaw): array
+    {
+        $errors = [];
+        $fromParsed = qe_parse_availability_datetime($fromRaw);
+        $toParsed = qe_parse_availability_datetime($toRaw);
+        $tr = static function (string $key, string $fallback): string {
+            return function_exists('__t') ? __t($key, [], $fallback) : $fallback;
+        };
+
+        if (!$fromParsed['valid']) {
+            $errors[] = $tr('api.conf_val_invalid_available_from', "Invalid 'available_from' value (expected DD-MM-YYYY HH:MM).");
+        }
+        if (!$toParsed['valid']) {
+            $errors[] = $tr('api.conf_val_invalid_available_to', "Invalid 'available_to' value (expected DD-MM-YYYY HH:MM).");
+        }
+        if ($fromParsed['valid'] && $toParsed['valid'] && $fromParsed['ts'] !== null && $toParsed['ts'] !== null) {
+            if ($fromParsed['ts'] >= $toParsed['ts']) {
+                $errors[] = $tr('api.conf_val_available_range', "'available_from' must be earlier than 'available_to'.");
+            }
+        }
+        return $errors;
+    }
+}
+if (!function_exists('qe_check_availability')) {
+    /**
+     * Evaluates whether a quiz can currently be started according to available_from / available_to.
+     */
+    function qe_check_availability(array $cfg, ?int $now = null): array
+    {
+        $nowTs = $now ?? time();
+        $fromRaw = (string)($cfg['availableFromRaw'] ?? $cfg['availableFrom'] ?? $cfg['available_from'] ?? '');
+        $toRaw = (string)($cfg['availableToRaw'] ?? $cfg['availableTo'] ?? $cfg['available_to'] ?? '');
+        $fromParsed = qe_parse_availability_datetime($fromRaw);
+        $toParsed = qe_parse_availability_datetime($toRaw);
+
+        $fromFormatted = $fromParsed['valid'] ? $fromParsed['formatted'] : '';
+        $toFormatted = $toParsed['valid'] ? $toParsed['formatted'] : '';
+        $fromTs = $fromParsed['valid'] ? $fromParsed['ts'] : null;
+        $toTs = $toParsed['valid'] ? $toParsed['ts'] : null;
+
+        $allowed = true;
+        $status = 'open';
+        $secondsUntilOpen = 0;
+        $secondsUntilClose = 0;
+
+        if (!$fromParsed['valid'] || !$toParsed['valid']) {
+            $allowed = false;
+            $status = 'invalid_format';
+        } elseif ($fromTs !== null && $toTs !== null && $fromTs >= $toTs) {
+            $allowed = false;
+            $status = 'invalid_range';
+        } elseif ($fromTs !== null && $nowTs < $fromTs) {
+            $allowed = false;
+            $status = 'not_started';
+            $secondsUntilOpen = $fromTs - $nowTs;
+        } elseif ($toTs !== null && $nowTs >= $toTs) {
+            $allowed = false;
+            $status = 'expired';
+        } elseif ($toTs !== null) {
+            $secondsUntilClose = max(0, $toTs - $nowTs);
+        }
+
+        return [
+            'allowed' => $allowed,
+            'status' => $status,
+            'availableFrom' => $fromFormatted,
+            'availableTo' => $toFormatted,
+            'fromTs' => $fromTs,
+            'toTs' => $toTs,
+            'secondsUntilOpen' => $secondsUntilOpen,
+            'secondsUntilClose' => $secondsUntilClose,
+            'serverTimeTs' => $nowTs,
+            'serverTimeFormatted' => date('d-m-Y H:i', $nowTs),
+        ];
+    }
+}
+if (!function_exists('qe_availability_error_message')) {
+    function qe_availability_error_message(array $avail): string
+    {
+        if (!empty($avail['allowed'])) {
+            return '';
+        }
+        $tr = static function (string $key, array $params, string $fallback): string {
+            if (function_exists('__t')) {
+                return __t($key, $params, $fallback);
+            }
+            foreach ($params as $k => $v) {
+                $fallback = str_replace('{' . $k . '}', (string)$v, $fallback);
+            }
+            return $fallback;
+        };
+        $status = (string)($avail['status'] ?? '');
+        $from = (string)($avail['availableFrom'] ?? '');
+        $to = (string)($avail['availableTo'] ?? '');
+        if ($status === 'not_started') {
+            return $tr('api.quiz_not_available_yet', ['from' => $from, 'to' => $to], "This quiz is not available yet. Available from {$from}.");
+        }
+        if ($status === 'expired') {
+            return $tr('api.quiz_availability_ended', ['from' => $from, 'to' => $to], "The availability window for this quiz has ended (available until {$to}).");
+        }
+        return $tr('api.quiz_availability_invalid', [], 'The quiz availability schedule is configured incorrectly. Contact the instructor.');
+    }
+}
 if (!function_exists('qe_parse_config_text')) {
     function qe_parse_config_text(string $text): array
     {
@@ -74,9 +266,14 @@ if (!function_exists('qe_parse_config_text')) {
             'showRuleIpLimit' => true,
             'showRuleIndexLimit' => true,
             'showRuleGradeScale' => true,
+            'showRuleAvailability' => true,
             'maintenanceMode' => false,
             'maintenanceImage' => 'UnderConstruction.png',
             'quizLocked' => false,
+            'availableFrom' => '',
+            'availableTo' => '',
+            'availableFromRaw' => '',
+            'availableToRaw' => '',
             'allowStudentSelectConfig' => false,
             'showDescription' => false,
             'allowChangeLanguage' => true,
@@ -159,10 +356,20 @@ if (!function_exists('qe_parse_config_text')) {
                     $cfg['showRuleIndexLimit'] = qe_bool($v);
                 } elseif ($lk === 'show_rule_grade_scale') {
                     $cfg['showRuleGradeScale'] = qe_bool($v);
+                } elseif ($lk === 'show_rule_availability') {
+                    $cfg['showRuleAvailability'] = qe_bool($v);
                 } elseif (in_array($lk, ['maintenance_mode', 'maintenance', 'maintance_mode'], true)) {
                     $cfg['maintenanceMode'] = qe_bool($v);
                 } elseif (in_array($lk, ['quiz_locked', 'test_locked', 'locked'], true)) {
                     $cfg['quizLocked'] = qe_bool($v);
+                } elseif (in_array($lk, ['available_from', 'availability_from', 'date_from', 'start_date', 'valid_from'], true)) {
+                    $cfg['availableFromRaw'] = $v;
+                    $parsedDt = qe_parse_availability_datetime($v);
+                    $cfg['availableFrom'] = ($parsedDt['valid'] && !$parsedDt['empty']) ? $parsedDt['formatted'] : '';
+                } elseif (in_array($lk, ['available_to', 'available_until', 'availability_to', 'date_to', 'end_date', 'valid_to', 'valid_until'], true)) {
+                    $cfg['availableToRaw'] = $v;
+                    $parsedDt = qe_parse_availability_datetime($v);
+                    $cfg['availableTo'] = ($parsedDt['valid'] && !$parsedDt['empty']) ? $parsedDt['formatted'] : '';
                 } elseif (in_array($lk, ['maintenance_image', 'maintenance_img', 'maintance_image'], true)) {
                     $cfg['maintenanceImage'] = $v !== '' ? $v : 'UnderConstruction.png';
                 } elseif ($lk === 'allow_student_select_config') {

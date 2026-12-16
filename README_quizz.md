@@ -19,7 +19,7 @@ When a student visits the root URL (`/` or `/quizz.php`), the landing screen che
 ![Quiz start and rules screen](images/quizz_start.png)
 
 Click **Start Quiz** (`#startBtn`). The browser calls `save_summary.php?action=quiz_start`, which:
-1. Validates required fields, password, maintenance mode status, IP attempt limits (`max_attempts_per_ip` / `block_repeat_ip`), and student ID duplicates (`check_student_id`).
+1. Validates required fields, password, maintenance mode status, per-quiz lock (`quiz_locked`), availability window (`available_from` / `available_to`), IP attempt limits (`max_attempts_per_ip` / `block_repeat_ip`), and student ID duplicates (`check_student_id`).
 2. Draws the exact question counts configured in `[files]` and `[open_files]` (for example 5 `multi`, 5 `single`, and 5 `open` in `QUIZZ_TEST.conf`), optionally shuffles questions and answer options, and removes all answer keys (`correct_answer`, `correct_answers`, `answer`, `points`).
 3. Issues a unique `attemptToken`, persists the active attempt skeleton under `stat/quiz_attempts/attempt_<token>.json`, and starts a server-side deadline (`startedAt + time_minutes * 60`).
 
@@ -67,3 +67,4 @@ When the student clicks **Finish Quiz** (`#finishBtn`) and confirms in the modal
 - **Hidden keys**: Student requests never receive `.conf` passwords, `stat/` logs, or raw files in `questions/` (`questions/.htaccess` returns `403 Forbidden`).
 - **Same-IP & Index Number guards**: Repeat submissions can be restricted either globally (`block_repeat_ip = yes`), by cap (`max_attempts_per_ip`), or per student ID (`block_repeat_student_id = yes`). All IP checks record attempts in `stat/quizz_registry_<slug>.json`.
 - **Per-quiz lock (`quiz_locked = on`)**: When a quiz configuration is locked in the configurator, both the start screen and `save_summary.php?action=quiz_start` refuse to start that quiz even if the student enters the valid quiz password, while leaving other quizzes and the rest of the service unaffected.
+- **Availability window (`available_from` / `available_to` in `DD-MM-YYYY HH:MM`)**: Both the start screen and `save_summary.php?action=quiz_start` enforce the configured start-time window against server time. The window governs only when a student can start the quiz: an attempt started before `available_to` (e.g., at `19:58` before a `20:00` deadline with `time_minutes = 30`) continues uninterrupted for the full 30-minute limit (ending at `20:28`) and is accepted by `quiz_submit`.

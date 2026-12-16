@@ -68,6 +68,7 @@ if (!function_exists('qe_parse_config_text')) {
             'blockRepeatIp' => false,
             'blockRepeatStudentId' => false,
             'maxAttemptsPerIp' => 1,
+            'showRuleTestDataset' => true,
             'showRuleQuestionRandomization' => true,
             'showRuleShuffleAnswers' => true,
             'showRuleIpLimit' => true,
@@ -146,6 +147,8 @@ if (!function_exists('qe_parse_config_text')) {
                     $cfg['blockRepeatStudentId'] = qe_bool($v);
                 } elseif (in_array($lk, ['max_attempts_per_ip', 'attempts_per_ip', 'max_attempts', 'allowed_attempts_per_ip'], true)) {
                     $cfg['maxAttemptsPerIp'] = max(1, (int)$v);
+                } elseif ($lk === 'show_rule_test_dataset') {
+                    $cfg['showRuleTestDataset'] = qe_bool($v);
                 } elseif ($lk === 'show_rule_question_randomization') {
                     $cfg['showRuleQuestionRandomization'] = qe_bool($v);
                 } elseif ($lk === 'show_rule_shuffle_answers') {

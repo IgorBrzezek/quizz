@@ -1819,6 +1819,13 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(310px, 1fr));gap:12px">
+            <label class="checkbox-card is-checked" for="cfgShowRuleTestDataset">
+              <input type="checkbox" id="cfgShowRuleTestDataset" checked>
+              <div>
+                <div class="checkbox-card-title"><?= htmlspecialchars(__t('configurator.show_rule_test_dataset_title', [], 'Test Dataset')) ?></div>
+              </div>
+            </label>
+
             <label class="checkbox-card is-checked" for="cfgShowRuleQuestionRandomization">
               <input type="checkbox" id="cfgShowRuleQuestionRandomization" checked>
               <div>
@@ -2051,6 +2058,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
               <th><?= htmlspecialchars(__t('configurator.col_format')) ?></th>
               <th style="width:70px;text-align:center"><?= htmlspecialchars(__t('common.language', [], 'Language')) ?></th>
               <th style="width:68px;text-align:center"><?= htmlspecialchars(__t('configurator.col_source', [], 'Source')) ?></th>
+              <th style="width:58px;text-align:center"><?= htmlspecialchars(__t('configurator.col_type', [], 'Type')) ?></th>
               <th><?= htmlspecialchars(__t('configurator.col_module')) ?></th>
               <th><?= htmlspecialchars(__t('configurator.col_level', [], 'Level')) ?></th>
               <th><?= htmlspecialchars(__t('configurator.col_pool')) ?></th>
@@ -2060,7 +2068,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
           </thead>
           <tbody id="filesTableBody">
             <tr>
-              <td colspan="11" style="text-align:center;padding:24px;color:var(--muted)"><?= htmlspecialchars(__t('configurator.loading_files', [], 'Loading file list...')) ?></td>
+              <td colspan="12" style="text-align:center;padding:24px;color:var(--muted)"><?= htmlspecialchars(__t('configurator.loading_files', [], 'Loading file list...')) ?></td>
             </tr>
           </tbody>
         </table>
@@ -2701,6 +2709,40 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     }
     const lbl = I18n.t('configurator.source_exercises', null, 'E - EXERCISES');
     return `<span class="badge" title="${escapeHtml(lbl)}" style="display:inline-block;min-width:24px;text-align:center;background:#dcfce7;color:#166534;border:1px solid #bbf7d0;font-weight:700;padding:2px 6px;border-radius:0 !important;white-space:nowrap">E</span>`;
+  }
+
+  function renderQuestionTypeBadgeHtml(file) {
+    const rawType = (file && (file.type || file.category)) ? String(file.type || file.category).trim().toLowerCase() : '';
+    const hasMulti = Boolean(file && file.has_multi);
+    const hasSingle = Boolean(file && file.has_single);
+    const name = (file && file.name) ? String(file.name) : '';
+
+    let mode = '';
+    if (rawType === 'multi' || (hasMulti && !hasSingle)) {
+      mode = 'multi';
+    } else if (rawType === 'single' || (hasSingle && !hasMulti)) {
+      mode = 'single';
+    } else if (rawType === 'mixed' || (hasMulti && hasSingle)) {
+      mode = 'mixed';
+    } else if (/_multi(?:[._-]|$)/i.test(name)) {
+      mode = 'multi';
+    } else if (/_single(?:[._-]|$)/i.test(name)) {
+      mode = 'single';
+    }
+
+    if (mode === 'multi') {
+      const lbl = I18n.t('stats.badge_multi_title', null, 'Multiple choice question');
+      return `<span class="badge" title="${escapeHtml(lbl)}" style="display:inline-block;min-width:24px;text-align:center;background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe;font-weight:700;padding:2px 6px;border-radius:0 !important;white-space:nowrap">M</span>`;
+    }
+    if (mode === 'single') {
+      const lbl = I18n.t('stats.badge_single_title', null, 'Single choice question');
+      return `<span class="badge" title="${escapeHtml(lbl)}" style="display:inline-block;min-width:24px;text-align:center;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;font-weight:700;padding:2px 6px;border-radius:0 !important;white-space:nowrap">S</span>`;
+    }
+    if (mode === 'mixed') {
+      const lbl = I18n.t('configurator.badge_mixed_title', null, 'Mixed (Multi / Single)');
+      return `<span class="badge" title="${escapeHtml(lbl)}" style="display:inline-block;min-width:28px;text-align:center;background:#ffedd5;color:#9a3412;border:1px solid #fed7aa;font-weight:700;padding:2px 6px;border-radius:0 !important;white-space:nowrap">M/S</span>`;
+    }
+    return `<span class="badge" title="${escapeHtml(I18n.t('common.unknown', null, 'Unknown'))}" style="display:inline-block;min-width:24px;text-align:center;background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1;font-weight:700;padding:2px 6px;border-radius:0 !important;white-space:nowrap">-</span>`;
   }
 
   function renderLanguageBadgeHtml(file) {
@@ -4144,7 +4186,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
       $('#cfgShowDescription').checked = false;
       updateCheckboxCardState($('#cfgShowDescription'));
     }
-    ['cfgShowRuleQuestionRandomization', 'cfgShowRuleShuffleAnswers', 'cfgShowRuleIpLimit', 'cfgShowRuleIndexLimit', 'cfgShowRuleGradeScale'].forEach((id) => {
+    ['cfgShowRuleTestDataset', 'cfgShowRuleQuestionRandomization', 'cfgShowRuleShuffleAnswers', 'cfgShowRuleIpLimit', 'cfgShowRuleIndexLimit', 'cfgShowRuleGradeScale'].forEach((id) => {
       const el = $('#' + id);
       if (el) {
         el.checked = true;
@@ -4236,6 +4278,10 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
         } else if (lk === 'show_description' || lk === 'show_quiz_info') {
           const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
           const el = $('#cfgShowDescription');
+          if (el) { el.checked = isY; updateCheckboxCardState(el); }
+        } else if (lk === 'show_rule_test_dataset') {
+          const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
+          const el = $('#cfgShowRuleTestDataset');
           if (el) { el.checked = isY; updateCheckboxCardState(el); }
         } else if (lk === 'show_rule_question_randomization') {
           const isY = /^(1|true|yes|tak|y|on)$/i.test(val);
@@ -4776,7 +4822,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     }
 
     if (!files.length) {
-      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--muted)">' + escapeHtml(I18n.t('configurator.no_matching_files', null, 'No files matching the selected criteria.')) + '</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:24px;color:var(--muted)">' + escapeHtml(I18n.t('configurator.no_matching_files', null, 'No files matching the selected criteria.')) + '</td></tr>';
       bindTableEvents();
       renderOpenFilesTable();
       return;
@@ -4810,6 +4856,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
           <td><span class="tag-badge ${isJson ? 'tag-json' : 'tag-txt'}">${isJson ? 'JSON' : 'TXT'}</span></td>
           <td style="text-align:center">${renderLanguageColumnHtml(file)}</td>
           <td style="text-align:center">${renderSourceBadgeHtml(file.source)}</td>
+          <td style="text-align:center">${renderQuestionTypeBadgeHtml(file)}</td>
           <td>
             <span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700;padding:2px 6px;border-radius:0 !important">${escapeHtml(shortName)}</span>
             <span class="badge" style="background:#f1f5f9;color:#475569;font-size:0.72rem;margin-left:4px;padding:2px 4px;border-radius:0 !important">${escapeHtml(ver)}</span>
@@ -5382,6 +5429,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     const maxAttempts = parseInt($('#cfgMaxAttemptsPerIp') ? $('#cfgMaxAttemptsPerIp').value : 1, 10) || 1;
     const allowStudent = ($('#cfgAllowStudentSelectConfig') && $('#cfgAllowStudentSelectConfig').checked) ? 'yes' : 'no';
     const showDesc = ($('#cfgShowDescription') && $('#cfgShowDescription').checked) ? 'yes' : 'no';
+    const showRuleTestDataset = ($('#cfgShowRuleTestDataset') && $('#cfgShowRuleTestDataset').checked) ? 'on' : 'off';
     const showRuleQuestionRandomization = ($('#cfgShowRuleQuestionRandomization') && $('#cfgShowRuleQuestionRandomization').checked) ? 'on' : 'off';
     const showRuleShuffleAnswers = ($('#cfgShowRuleShuffleAnswers') && $('#cfgShowRuleShuffleAnswers').checked) ? 'on' : 'off';
     const showRuleIpLimit = ($('#cfgShowRuleIpLimit') && $('#cfgShowRuleIpLimit').checked) ? 'on' : 'off';
@@ -5423,6 +5471,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
     lines.push(`max_attempts_per_ip = ${maxAttempts > 0 ? maxAttempts : 1}`);
     lines.push(`allow_student_select_config = ${allowStudent}`);
     lines.push(`show_description = ${showDesc}`);
+    lines.push(`show_rule_test_dataset = ${showRuleTestDataset}`);
     lines.push(`show_rule_question_randomization = ${showRuleQuestionRandomization}`);
     lines.push(`show_rule_shuffle_answers = ${showRuleShuffleAnswers}`);
     lines.push(`show_rule_ip_limit = ${showRuleIpLimit}`);
@@ -6204,7 +6253,7 @@ html:not([lang="en"]) header.topbar .topbar-actions .btn-logout {
       $('#cfgShowDescription').checked = false;
       updateCheckboxCardState($('#cfgShowDescription'));
     }
-    ['cfgShowRuleQuestionRandomization', 'cfgShowRuleShuffleAnswers', 'cfgShowRuleIpLimit', 'cfgShowRuleIndexLimit', 'cfgShowRuleGradeScale'].forEach((id) => {
+    ['cfgShowRuleTestDataset', 'cfgShowRuleQuestionRandomization', 'cfgShowRuleShuffleAnswers', 'cfgShowRuleIpLimit', 'cfgShowRuleIndexLimit', 'cfgShowRuleGradeScale'].forEach((id) => {
       const el = $('#' + id);
       if (el) {
         el.checked = true;

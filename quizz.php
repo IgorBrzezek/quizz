@@ -108,6 +108,7 @@ function parse_conf_text_quiz(string $text): array {
         'blockRepeatIp' => false,
         'blockRepeatStudentId' => false,
         'maxAttemptsPerIp' => 1,
+        'showRuleTestDataset' => true,
         'showRuleQuestionRandomization' => true,
         'showRuleShuffleAnswers' => true,
         'showRuleIpLimit' => true,
@@ -167,6 +168,7 @@ function parse_conf_text_quiz(string $text): array {
             elseif ($lk === 'block_repeat_ip') $cfg['blockRepeatIp'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif (in_array($lk, ['block_repeat_student_id', 'block_student_id', 'block_repeat_album'], true)) $cfg['blockRepeatStudentId'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif ($lk === 'max_attempts_per_ip') $cfg['maxAttemptsPerIp'] = max(1, (int)$v);
+            elseif ($lk === 'show_rule_test_dataset') $cfg['showRuleTestDataset'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif ($lk === 'show_rule_question_randomization') $cfg['showRuleQuestionRandomization'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif ($lk === 'show_rule_shuffle_answers') $cfg['showRuleShuffleAnswers'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
             elseif ($lk === 'show_rule_ip_limit') $cfg['showRuleIpLimit'] = in_array(strtolower($v), ['1', 'true', 'yes', 'tak', 'on'], true);
@@ -1474,15 +1476,15 @@ footer.footer a:hover {
         <div class="form-grid">
           <div class="field">
             <label for="firstName"><?= htmlspecialchars(__t('quizz.first_name')) ?> <span class="req">*</span></label>
-            <input type="text" id="firstName" name="firstName" required autocomplete="given-name" maxlength="50" placeholder="<?= htmlspecialchars(__t('quizz.first_name_placeholder')) ?>" spellcheck="false">
+            <input type="text" id="firstName" name="firstName" required minlength="3" autocomplete="given-name" maxlength="50" placeholder="<?= htmlspecialchars(__t('quizz.first_name_placeholder')) ?>" spellcheck="false">
           </div>
           <div class="field">
             <label for="lastName"><?= htmlspecialchars(__t('quizz.last_name')) ?> <span class="req">*</span></label>
-            <input type="text" id="lastName" name="lastName" required autocomplete="family-name" maxlength="60" placeholder="<?= htmlspecialchars(__t('quizz.last_name_placeholder')) ?>" spellcheck="false">
+            <input type="text" id="lastName" name="lastName" required minlength="3" autocomplete="family-name" maxlength="60" placeholder="<?= htmlspecialchars(__t('quizz.last_name_placeholder')) ?>" spellcheck="false">
           </div>
           <div class="field">
-            <label for="studentId"><?= htmlspecialchars(__t('quizz.student_id')) ?></label>
-            <input type="text" id="studentId" name="studentId" autocomplete="off" maxlength="25" placeholder="<?= htmlspecialchars(__t('quizz.student_id_placeholder')) ?>" spellcheck="false">
+            <label for="studentId"><?= htmlspecialchars(__t('quizz.student_id')) ?> <span class="req">*</span></label>
+            <input type="text" id="studentId" name="studentId" required autocomplete="off" maxlength="25" placeholder="<?= htmlspecialchars(__t('quizz.student_id_placeholder')) ?>" spellcheck="false">
           </div>
           <div class="field">
             <label for="studentGroup"><?= htmlspecialchars(__t('quizz.student_group')) ?></label>
@@ -1516,7 +1518,9 @@ footer.footer a:hover {
         <h3 style="margin-top:0"><?= htmlspecialchars(__t('quizz.rules_heading')) ?></h3>
         <div class="rule-list" id="rulesList">
           <div class="rule-row"><span><?= htmlspecialchars(__t('quizz.subject')) ?></span><strong><?= htmlspecialchars($cfg['subject'] ?? 'Kryptologia') ?></strong></div>
+          <?php if ($cfg['showRuleTestDataset'] ?? true): ?>
           <div class="rule-row"><span><?= htmlspecialchars(__t('quizz.student_dataset_label')) ?></span><strong><?= htmlspecialchars($targetConfName) ?></strong></div>
+          <?php endif; ?>
           <div class="rule-row"><span><?= htmlspecialchars(__t('quizz.questions_count')) ?></span><strong><?= $totalQuestions > 0 ? htmlspecialchars(__t('quizz.questions_unit', ['count' => $totalQuestions])) : htmlspecialchars(__t('quizz.questions_by_db')) ?></strong></div>
           <div class="rule-row"><span><?= htmlspecialchars(__t('quizz.duration')) ?></span><strong><?= htmlspecialchars($timeText) ?></strong></div>
           <div class="rule-row"><span><?= htmlspecialchars(__t('quizz.points_per_q')) ?></span><strong><?= $cfg['pointsPerQuestion'] ?> <?= htmlspecialchars(__t('quizz.points_unit')) ?></strong></div>
@@ -2162,6 +2166,7 @@ LAB8_90_30_pytania_proste.json = 2
       blockRepeatIp: false,
       blockRepeatStudentId: false,
       maxAttemptsPerIp: 1,
+      showRuleTestDataset: true,
       showRuleQuestionRandomization: true,
       showRuleShuffleAnswers: true,
       showRuleIpLimit: true,
@@ -2220,6 +2225,7 @@ LAB8_90_30_pytania_proste.json = 2
         if (lk === 'max_attempts_per_ip' || lk === 'attempts_per_ip' || lk === 'max_attempts' || lk === 'allowed_attempts_per_ip') {
           res.maxAttemptsPerIp = Math.max(1, parseInt(val, 10) || 1);
         }
+        if (lk === 'show_rule_test_dataset') res.showRuleTestDataset = /^(1|true|yes|tak|on|y)$/i.test(val);
         if (lk === 'show_rule_question_randomization') res.showRuleQuestionRandomization = /^(1|true|yes|tak|on|y)$/i.test(val);
         if (lk === 'show_rule_shuffle_answers') res.showRuleShuffleAnswers = /^(1|true|yes|tak|on|y)$/i.test(val);
         if (lk === 'show_rule_ip_limit') res.showRuleIpLimit = /^(1|true|yes|tak|on|y)$/i.test(val);
@@ -2304,13 +2310,17 @@ LAB8_90_30_pytania_proste.json = 2
     const noText = I18n.t('common.no', null, 'no');
 
     const rows = [
-      [I18n.t('quizz.subject', null, 'Subject'), cfg.subject || cfg.title || '-'],
-      [I18n.t('quizz.student_dataset_label', null, 'Test Dataset'), state.configSource || 'quizz.conf'],
+      [I18n.t('quizz.subject', null, 'Subject'), cfg.subject || cfg.title || '-']
+    ];
+    if (cfg.showRuleTestDataset !== false) {
+      rows.push([I18n.t('quizz.student_dataset_label', null, 'Test Dataset'), state.configSource || 'quizz.conf']);
+    }
+    rows.push(
       [I18n.t('quizz.rule_questions_count', null, 'Questions count'), I18n.t('quizz.questions_unit', {count: totalQuestions})],
       [I18n.t('quizz.rule_duration', null, 'Time limit'), timeText],
       [I18n.t('quizz.points_per_q', null, 'Points per question'), `${cfg.pointsPerQuestion} ${ptsUnit}`],
       [I18n.t('quizz.rule_max_points', null, 'Maximum points'), `${maxPoints.toFixed(1)} ${ptsUnit}`]
-    ];
+    );
 
     if (cfg.showRuleQuestionRandomization !== false) {
       rows.push([I18n.t('quizz.rule_shuffle_questions', null, 'Question randomization'), cfg.shuffleQuestions ? yesText : noText]);
@@ -2541,8 +2551,20 @@ LAB8_90_30_pytania_proste.json = 2
     $('#studentId').value = studentId;
     $('#studentGroup').value = group;
 
-    if (!firstName || !lastName || firstName.length < 2 || lastName.length < 2) {
-      $('#startError').textContent = I18n.t('quizz.enter_valid_name');
+    if (!firstName || !lastName || firstName.length < 3 || lastName.length < 3) {
+      $('#startError').textContent = I18n.t(
+        'quizz.enter_valid_name',
+        null,
+        'Please enter a valid student name and surname (min. 3 characters, no special characters).'
+      );
+      return;
+    }
+    if (!studentId || studentId === '-') {
+      $('#startError').textContent = I18n.t(
+        'quizz.enter_valid_student_id',
+        null,
+        'Please enter your Student ID / Index Number.'
+      );
       return;
     }
 

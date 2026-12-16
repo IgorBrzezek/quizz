@@ -2607,9 +2607,43 @@ if ($method === 'POST') {
         $payload = is_array($decoded) ? $decoded : $_POST;
 
         $studentIn = is_array($payload['student'] ?? null) ? $payload['student'] : [];
-        $fullName = sanitize_student_input((string)($studentIn['fullName'] ?? trim((string)($studentIn['firstName'] ?? '') . ' ' . (string)($studentIn['lastName'] ?? ''))), 120);
+        $hasSplitName = array_key_exists('firstName', $studentIn) || array_key_exists('lastName', $studentIn);
+        $firstName = sanitize_student_input((string)($studentIn['firstName'] ?? ''), 50);
+        $lastName = sanitize_student_input((string)($studentIn['lastName'] ?? ''), 60);
+        $fullName = sanitize_student_input((string)($studentIn['fullName'] ?? trim($firstName . ' ' . $lastName)), 120);
         $studentId = sanitize_student_input((string)($studentIn['studentId'] ?? ''), 30);
         $group = sanitize_student_input((string)($studentIn['group'] ?? ''), 30);
+
+        if ($hasSplitName && (mb_strlen($firstName, 'UTF-8') < 3 || mb_strlen($lastName, 'UTF-8') < 3)) {
+            respond([
+                'ok' => false,
+                'error' => __t(
+                    'quizz.enter_valid_name',
+                    [],
+                    'Please enter a valid student name and surname (min. 3 characters, no special characters).'
+                ),
+            ], 400);
+        }
+        if (!$hasSplitName && mb_strlen($fullName, 'UTF-8') < 3) {
+            respond([
+                'ok' => false,
+                'error' => __t(
+                    'quizz.enter_valid_name',
+                    [],
+                    'Please enter a valid student name and surname (min. 3 characters, no special characters).'
+                ),
+            ], 400);
+        }
+        if ($studentId === '' || $studentId === '-') {
+            respond([
+                'ok' => false,
+                'error' => __t(
+                    'quizz.enter_valid_student_id',
+                    [],
+                    'Please enter your Student ID / Index Number.'
+                ),
+            ], 400);
+        }
 
         $requestedConfRaw = $payload['config'] ?? $payload['configSource'] ?? '';
         $requestedConf = is_string($requestedConfRaw) ? basename(trim($requestedConfRaw)) : '';

@@ -222,6 +222,7 @@ if (!function_exists('aq_detect_file_question_types')) {
                                     || is_array($pq['poprawne_odpowiedzi'] ?? null)
                                     || (is_array($pq['correct_answer'] ?? null) && count($pq['correct_answer']) > 1)
                                     || (is_array($pq['poprawna_odpowiedz'] ?? null) && count($pq['poprawna_odpowiedz']) > 1)
+                                    || ($pqType === '' && $hdrCat === 'multi' && !is_int($pq['correct_answer'] ?? null) && !is_int($pq['poprawna_odpowiedz'] ?? null))
                                 ) {
                                     $hasMulti = true;
                                 } else {

@@ -12,8 +12,21 @@ from pathlib import Path
 from typing import Any
 
 
+def sanitize_xml_text(value: str) -> str:
+    """Remove characters that are not allowed in XML 1.0 documents."""
+    return "".join(
+        ch
+        for ch in str(value)
+        if ch in "\t\n\r"
+        or 0x20 <= ord(ch) <= 0xD7FF
+        or 0xE000 <= ord(ch) <= 0xFFFD
+        or 0x10000 <= ord(ch) <= 0x10FFFF
+    )
+
+
 def escape_xml(value: str) -> str:
     """Escape XML special characters for text nodes."""
+    value = sanitize_xml_text(value)
     return (
         value.replace("&", "&amp;")
         .replace("<", "&lt;")
@@ -25,28 +38,61 @@ def escape_xml(value: str) -> str:
 
 def escape_cdata(value: str) -> str:
     """Safely encode CDATA termination sequences inside CDATA blocks."""
-    return value.replace("]]>", "]]]]><![CDATA[>")
+    return sanitize_xml_text(value).replace("]]>", "]]]]><![CDATA[>")
+
+
+MULTI_TYPE_ALIASES = {"multi", "multiple", "wielokrotny", "wielokrotnego"}
+OPEN_TYPE_ALIASES = {"open", "otwarte", "otwarty"}
+
+
+def _parse_int_indices(raw: Any) -> list[int] | None:
+    """Convert an int/scalar/list of answer indices to a list of ints."""
+    if raw is None:
+        return None
+    values = raw if isinstance(raw, list) else [raw]
+    indices: list[int] = []
+    for value in values:
+        if isinstance(value, bool):
+            continue
+        if isinstance(value, str):
+            value = value.strip()
+            if not value:
+                continue
+        try:
+            indices.append(int(value))
+        except (TypeError, ValueError):
+            continue
+    return indices
 
 
 def normalize_correct_indices(raw_item: dict[str, Any]) -> tuple[bool, list[int]]:
     """Detect question mode (multi vs single) and return zero-based correct indices."""
     raw_type = str(raw_item.get("type") or raw_item.get("typ") or "").strip().lower()
+    is_multi_type = raw_type in MULTI_TYPE_ALIASES
 
-    for key in ("correct_answers", "poprawne_odpowiedzi", "correct_answer", "poprawna_odpowiedz"):
+    list_keys = (
+        "correct_answers",
+        "correctAnswers",
+        "poprawne_odpowiedzi",
+        "correct_answer",
+        "correctAnswer",
+        "poprawna_odpowiedz",
+    )
+    for key in list_keys:
         val = raw_item.get(key)
         if isinstance(val, list):
-            indices = [int(x) for x in val]
-            is_multi = (raw_type == "multi") or (len(indices) > 1)
-            return is_multi, indices
+            indices = _parse_int_indices(val)
+            if indices:
+                return (is_multi_type or len(indices) > 1), indices
 
-    for key in ("correct_answer", "poprawna_odpowiedz"):
+    for key in ("correct_answer", "correctAnswer", "poprawna_odpowiedz", "correct_answers", "correctAnswers"):
         val = raw_item.get(key)
         if val is not None and not isinstance(val, list):
-            idx = int(val)
-            is_multi = raw_type == "multi"
-            return is_multi, [idx]
+            indices = _parse_int_indices(val)
+            if indices:
+                return is_multi_type, indices[:1]
 
-    return (raw_type == "multi"), [0]
+    return is_multi_type, [0]
 
 
 def load_json_questions(path: Path) -> tuple[dict[str, str], list[dict[str, Any]], int]:
@@ -54,7 +100,24 @@ def load_json_questions(path: Path) -> tuple[dict[str, str], list[dict[str, Any]
 
     Returns (metadata, normalized_closed_questions, skipped_open_count).
     """
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        raw_text = path.read_text(encoding="utf-8-sig")
+    except OSError as exc:
+        raise ValueError(f"{path}: Cannot read file ({exc}).") from exc
+
+    if raw_text.lstrip().startswith("<"):
+        raise ValueError(
+            f"{path}: This looks like Moodle XML, not Quizz JSON. "
+            "Use moodle2json.py to convert Moodle XML into JSON."
+        )
+
+    try:
+        data = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"{path}: Invalid JSON ({exc.msg} at line {exc.lineno}, column {exc.colno})."
+        ) from exc
+
     meta: dict[str, str] = {}
 
     if isinstance(data, list):
@@ -77,7 +140,7 @@ def load_json_questions(path: Path) -> tuple[dict[str, str], list[dict[str, Any]
         if not isinstance(item, dict):
             continue
         raw_type = str(item.get("type") or item.get("typ") or "").strip().lower()
-        if raw_type == "open":
+        if raw_type in OPEN_TYPE_ALIASES:
             skipped_open += 1
             continue
 
@@ -90,7 +153,7 @@ def load_json_questions(path: Path) -> tuple[dict[str, str], list[dict[str, Any]
             raise ValueError(f"{path}: Question #{idx} has no non-empty answers list.")
 
         is_multi, correct_indices = normalize_correct_indices(item)
-        valid_indices = [i for i in correct_indices if 0 <= i < len(options)]
+        valid_indices = list(dict.fromkeys(i for i in correct_indices if 0 <= i < len(options)))
         if not valid_indices:
             raise ValueError(
                 f"{path}: Question #{idx} correct index {correct_indices} out of range for {len(options)} answers."
@@ -269,6 +332,11 @@ def main(argv: list[str] | None = None) -> int:
         print("Error: No input JSON files found.", file=sys.stderr)
         return 1
 
+    missing = [f for f in files if not f.is_file()]
+    if missing:
+        print(f"Error: Input file not found: {missing[0]}", file=sys.stderr)
+        return 1
+
     if args.merge and not args.output:
         print("Error: --merge requires -o / --output.", file=sys.stderr)
         return 1
@@ -280,10 +348,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.merge:
         merged_questions: list[dict[str, Any]] = []
         for f in files:
-            _, qs, skipped_open = load_json_questions(f)
+            try:
+                _, qs, skipped_open = load_json_questions(f)
+            except ValueError as exc:
+                print(f"Error: {exc}", file=sys.stderr)
+                return 1
             if skipped_open:
                 print(f"[WARN] {f}: skipped {skipped_open} open question(s) (unsupported in Moodle multichoice XML).", file=sys.stderr)
             merged_questions.extend(qs)
+
+        if not merged_questions:
+            print("Error: No single/multi questions found to convert.", file=sys.stderr)
+            return 1
 
         xml_text = generate_moodle_xml(
             merged_questions,
@@ -301,8 +377,13 @@ def main(argv: list[str] | None = None) -> int:
     if out_dir is not None:
         out_dir.mkdir(parents=True, exist_ok=True)
 
+    converted_files = 0
     for f in files:
-        meta, qs, skipped_open = load_json_questions(f)
+        try:
+            meta, qs, skipped_open = load_json_questions(f)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            continue
         if skipped_open:
             print(f"[WARN] {f}: skipped {skipped_open} open question(s) (unsupported in Moodle multichoice XML).", file=sys.stderr)
         if not qs:
@@ -325,8 +406,17 @@ def main(argv: list[str] | None = None) -> int:
         else:
             target = f.with_suffix(".xml")
 
+        if target.resolve() == f.resolve():
+            print(f"Error: Refusing to overwrite input file {f} (choose a different -o / --out-dir).", file=sys.stderr)
+            continue
+
         target.write_text(xml_text, encoding="utf-8")
+        converted_files += 1
         print(f"OK: {f.name} -> {target} ({len(qs)} questions)")
+
+    if converted_files == 0:
+        print("Error: No JSON questions were converted.", file=sys.stderr)
+        return 1
 
     return 0
 

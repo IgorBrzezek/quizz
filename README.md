@@ -15,6 +15,7 @@ All answer keys stay on the server side (`panel/quiz_engine.php` and `save_summa
 | **Statistics & Grading** | `panel/stats.php` | Live session monitor, charts, manual open-question grading, CSV/JSON/PDF export | [README_stats.md](README_stats.md) |
 | **Question Editor** | `panel/edit.php` | Create, edit, renumber, and validate JSON and TXT question sets | [README_edit.md](README_edit.md) |
 | **Format Converter** | `panel/convert.php` | 6-way conversion between Moodle XML, JSON, and TXT question banks | [README_convert.md](README_convert.md) |
+| **CLI Converters** | `json2moodle.py`, `moodle2json.py` | Command-line conversion between Quizz JSON and Moodle XML question banks | [README_convert.md](README_convert.md) |
 | **Question List Viewer** | `qlist/qlist.php` | Browse question sets with wildcards, examiner mode, random draw, and print view | [README_qlist.md](README_qlist.md) |
 | **Anonymous Survey** | `form/form.php` | Anonymous student feedback form with IP cooldown and payload filtering | [README_form.md](README_form.md) |
 | **Security & Hardening** | `panel/auth.php`, `.htaccess` | Authentication, password policy, throttling, CSRF, Apache/Nginx rules, permissions | [README_security.md](README_security.md) |
@@ -39,6 +40,8 @@ quizz_GitHub/
 |-- save_summary.php         # Quiz API (start, ping, submit, grading, export, files)
 |-- i18n.php                 # Multi-language loader and translation helper
 |-- version.php              # Application version constant (QUIZZ_APP_VERSION = '0.0.13')
+|-- json2moodle.py           # CLI converter: Quizz JSON -> Moodle XML
+|-- moodle2json.py           # CLI converter: Moodle XML -> Quizz JSON
 |-- .htaccess                # Root Apache security headers, rewrites, sensitive file blocks
 |-- config_files/            # INI-style *.conf quiz definitions & active_config.json
 |-- questions/               # JSON and TXT question banks (denied over direct HTTP)

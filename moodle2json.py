@@ -97,15 +97,22 @@ def question_contains_images(q_elem: ET.Element) -> bool:
     """Detect embedded images or Moodle pluginfile attachments inside a <question>."""
     if q_elem.find(".//file") is not None:
         return True
+    # ET.tostring escapes HTML stored inside CDATA (e.g. <img> becomes &lt;img&gt;),
+    # so inspect both serialized XML and decoded text content.
     raw_xml = ET.tostring(q_elem, encoding="unicode")
+    text_content = "\n".join(t for t in q_elem.itertext() if t)
+    haystack = raw_xml + "\n" + text_content
     patterns = (
         r"<img\b[^>]*>",
+        r"&lt;\s*img\b",
         r"data:image/",
         r"@@PLUGINFILE@@",
         r"<image\b[^>]*>",
+        r"&lt;\s*image\b",
         r"<image_base64\b[^>]*>",
+        r"&lt;\s*image_base64\b",
     )
-    return any(re.search(pat, raw_xml, flags=re.IGNORECASE) for pat in patterns)
+    return any(re.search(pat, haystack, flags=re.IGNORECASE) for pat in patterns)
 
 
 def compute_multi_points(option_count: int, correct_indices: list[int]) -> list[int | float]:
@@ -135,6 +142,110 @@ def extract_category_name(raw_cat: str) -> str:
     return cleaned
 
 
+def _lxml_to_etree(node: Any) -> ET.Element | None:
+    """Convert an lxml element tree node into a standard ElementTree element."""
+    tag = getattr(node, "tag", None)
+    if not isinstance(tag, str):
+        return None
+    elem = ET.Element(tag, {str(k): str(v) for k, v in node.attrib.items()})
+    elem.text = node.text
+    elem.tail = node.tail
+    for child in node:
+        converted = _lxml_to_etree(child)
+        if converted is not None:
+            elem.append(converted)
+        elif getattr(child, "tail", None):
+            if len(elem):
+                elem[-1].tail = (elem[-1].tail or "") + child.tail
+            else:
+                elem.text = (elem.text or "") + child.tail
+    return elem
+
+
+_TEXT_ELEMENT_RE = re.compile(r"(?is)(<text(?:\s[^>]*)?>)(.*?)(</text>)")
+_BARE_AMP_RE = re.compile(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9A-Fa-f]+);)")
+
+
+def _repair_moodle_xml_text(raw_text: str) -> str:
+    """Repair common malformed Moodle exports where raw HTML/entities appear inside <text>."""
+    def wrap_text(match: re.Match[str]) -> str:
+        open_tag, content, close_tag = match.groups()
+        if not content.strip() or content.lstrip().startswith("<![CDATA["):
+            return match.group(0)
+        has_raw_html = "<" in content
+        has_bare_entity = bool(_BARE_AMP_RE.search(content))
+        if not (has_raw_html or has_bare_entity):
+            return match.group(0)
+        safe = content.replace("]]>", "]]]]><![CDATA[>")
+        return f"{open_tag}<![CDATA[{safe}]]>{close_tag}"
+
+    repaired = _TEXT_ELEMENT_RE.sub(wrap_text, raw_text)
+
+    # Escape bare ampersands outside CDATA sections (e.g. &nbsp; in non-text nodes).
+    parts = re.split(r"(<!\[CDATA\[.*?\]\]>)", repaired, flags=re.DOTALL)
+    for idx in range(0, len(parts), 2):
+        parts[idx] = _BARE_AMP_RE.sub("&amp;", parts[idx])
+    return "".join(parts)
+
+
+def _parse_moodle_xml_tree(path: Path) -> ET.Element:
+    """Parse Moodle XML strictly, with tolerant recovery for malformed exports."""
+    try:
+        return ET.parse(path).getroot()
+    except ET.ParseError as parse_error:
+        first_error = parse_error
+
+    raw_bytes = path.read_bytes()
+    try:
+        raw_text = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raw_text = raw_bytes.decode("latin-1", errors="replace")
+
+    repaired_text = _repair_moodle_xml_text(raw_text)
+    try:
+        root = ET.fromstring(repaired_text)
+        print(
+            f"[WARN] {path}: XML is not well-formed ({first_error}); repaired raw HTML/entities inside <text>.",
+            file=sys.stderr,
+        )
+        return root
+    except ET.ParseError:
+        pass
+
+    try:
+        from lxml import etree as LET  # type: ignore[import-not-found]
+    except Exception:
+        raise ValueError(f"{path}: Invalid XML ({first_error})") from first_error
+
+    recovered_root = None
+    for candidate in (repaired_text.encode("utf-8"), raw_bytes):
+        try:
+            parser = LET.XMLParser(recover=True, huge_tree=True, resolve_entities=False, no_network=True)
+            recovered_root = LET.fromstring(candidate, parser)
+            if recovered_root is not None:
+                break
+        except Exception:
+            recovered_root = None
+
+    if recovered_root is None:
+        raise ValueError(f"{path}: Invalid XML ({first_error})") from first_error
+
+    if getattr(recovered_root, "tag", None) != "quiz":
+        quiz_node = recovered_root.find(".//quiz")
+        if quiz_node is not None:
+            recovered_root = quiz_node
+
+    root = _lxml_to_etree(recovered_root)
+    if root is None:
+        raise ValueError(f"{path}: Invalid XML ({first_error})") from first_error
+
+    print(
+        f"[WARN] {path}: XML is not well-formed ({first_error}); recovered using tolerant parser.",
+        file=sys.stderr,
+    )
+    return root
+
+
 def load_moodle_xml_questions(
     path: Path,
     include_single: bool = False,
@@ -142,12 +253,7 @@ def load_moodle_xml_questions(
     include_points: bool = True,
 ) -> tuple[dict[str, str], list[dict[str, Any]], dict[str, int]]:
     """Parse Moodle XML and return (metadata, multi_questions, stats)."""
-    try:
-        tree = ET.parse(path)
-    except ET.ParseError as exc:
-        raise ValueError(f"{path}: Invalid XML ({exc})") from exc
-
-    root = tree.getroot()
+    root = _parse_moodle_xml_tree(path)
     if root.tag != "quiz":
         raise ValueError(f"{path}: Root XML element must be <quiz>, got <{root.tag}>.")
 
@@ -448,12 +554,16 @@ def main(argv: list[str] | None = None) -> int:
         merged_questions: list[dict[str, Any]] = []
         first_category = ""
         for f in files:
-            meta, qs, stats = load_moodle_xml_questions(
-                f,
-                include_single=args.include_single,
-                skip_images=args.skip_images,
-                include_points=not args.no_points,
-            )
+            try:
+                meta, qs, stats = load_moodle_xml_questions(
+                    f,
+                    include_single=args.include_single,
+                    skip_images=args.skip_images,
+                    include_points=not args.no_points,
+                )
+            except (OSError, ValueError) as exc:
+                print(f"Error: {exc}", file=sys.stderr)
+                return 1
             _print_warnings(f, stats)
             if not first_category and meta.get("category"):
                 first_category = meta["category"]
@@ -489,12 +599,16 @@ def main(argv: list[str] | None = None) -> int:
 
     converted_files = 0
     for f in files:
-        meta, qs, stats = load_moodle_xml_questions(
-            f,
-            include_single=args.include_single,
-            skip_images=args.skip_images,
-            include_points=not args.no_points,
-        )
+        try:
+            meta, qs, stats = load_moodle_xml_questions(
+                f,
+                include_single=args.include_single,
+                skip_images=args.skip_images,
+                include_points=not args.no_points,
+            )
+        except (OSError, ValueError) as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            continue
         _print_warnings(f, stats)
         if not qs:
             print(f"[WARN] {f}: no multi questions to convert, skipping output.", file=sys.stderr)

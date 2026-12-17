@@ -40,6 +40,45 @@ Choose a direction using the mode bar at the top of `panel/convert.php`:
 
 ---
 
+## CLI Converters
+
+Two standalone Python 3 scripts provide JSON and Moodle XML conversion from the command line:
+
+- `json2moodle.py` — converts Quizz JSON question banks (single and multi) into Moodle XML format.
+- `moodle2json.py` — converts Moodle XML `multichoice` question banks into Quizz JSON `multi` format.
+
+### `json2moodle.py` (Quizz JSON -> Moodle XML)
+
+```bash
+# Convert a single JSON file to Moodle XML
+python3 json2moodle.py questions/q_example_multi_EN.json -o out/q_example_multi_EN.xml
+
+# Convert all matching JSON files into separate XML files
+python3 json2moodle.py "questions/q_example_*.json" --out-dir out/
+
+# Merge multiple JSON banks into one Moodle XML document
+python3 json2moodle.py questions/q_example_multi_EN.json questions/q_example_single_EN.json --merge -o out/merged.xml
+```
+
+Supported options include `-o` / `--output`, `-d` / `--out-dir`, `--merge`, `--category`, and `--no-shuffle`. Open questions are skipped with a warning because they are not supported by the Moodle multichoice XML output.
+
+### `moodle2json.py` (Moodle XML -> Quizz JSON)
+
+```bash
+# Convert a single Moodle XML file to Quizz JSON
+python3 moodle2json.py LAB_1-1.xml -o out/LAB_1-1.json
+
+# Convert all matching XML files into a directory
+python3 moodle2json.py "exports/*.xml" --out-dir out/
+
+# Merge multiple Moodle XML banks into one JSON document
+python3 moodle2json.py exports/*.xml --merge -o out/merged.json
+```
+
+Supported options include `-o` / `--output`, `-d` / `--out-dir`, `--merge`, `--include-single`, `--skip-images`, `--no-points`, `--compact`, and metadata flags `--short-name`, `--full-name`, `--version`, `--date`, `--level`, `--source`, and `--language`. The converter can also recover common malformed Moodle exports where raw HTML tags or entities appear inside `<text>` elements.
+
+---
+
 ## Lightweight TXT Format Reference
 
 TXT files use optional `#` metadata comments, `[task]` headers, `(number)` question markers, and `*` prefixes on every correct answer:
